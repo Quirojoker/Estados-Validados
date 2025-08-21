@@ -1,0 +1,17 @@
+body{
+    background-image: url("imagenes/3.fondo de pantalla.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column; 
+}
+
+footer{
+    margin-top: auto;
+}
+
+.text-principal{text-align: center;}
+
+.text-content{text-align: justify;}
