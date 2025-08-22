@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link rel="stylesheet" href="styles.css">
+        <title>qLAB</title>
+    </head>
+        <body>
+            <!--menu-->
+            <nav class="navbar navbar-expand-sm navbar-light">
+                <div class="container-fluid">        
+                    <a class="navbar-brand" href="#">
+                        <img src="imagenes/chemistry-lab-instrument.svg" alt="lab" width="32" height="30">quiroLAB
+                    </a>       
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="index.html">INICIO</a>
+                            </li>          
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+
+            <!--formulario de especificaciones admin.-->
+            <div class="container mt-5">
+                    <h2 class="mb-4 text-center">Ingreso de Especificaciones</h2>
+                    <form action="/guardar-especificaciones" method="post" class="p-4 border rounded shadow-sm">
+                        
+                        <div class="mb-3">
+                            <label for="metodologia" class="form-label">Nombre de la Metodología:</label>
+                            <input type="text" class="form-control" id="metodologia" name="metodologia" placeholder="Ingrese el nombre de la metodología">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="codigo_tecnica" class="form-label">Código de Técnica:</label>
+                            <input type="text" class="form-control" id="codigo_tecnica" name="codigo_tecnica" placeholder="Ingrese el código de técnica">
+                        </div>
+
+                         <div class="mb-3">
+                            <label for="codigo_validacion" class="form-label">Código de Validación:</label>
+                            <input type="text" class="form-control" id="codigo_validacion" name="codigo_validacion" placeholder="Ingrese el código de validación">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tipo_analisis" class="form-label">Tipo de Análisis:</label>
+                            <select class="form-select">
+                                <option value="VALORACIÓN">Valoración</option>
+                                <option value="DISOLUCIÓN">Disolución</Option>
+                                <Option value="IMPUREZAS">Impurezas</Option>
+                            </select>  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="principio_activo" class="form-label">Principio Activo:</label>
+                            <input type="text" class="form-control" id="principio_activo" name="principio_activo" placeholder="Ingrese el principio activo">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="metodo_cuantificacion" class="form-label">Método de Cuantificación:</label>
+                            <select class="form-select">
+                                <option value="HPLC">HPLC</option>
+                                <option value="UPLC">UPLC</Option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fecha_validacion" class="form-label">Fecha de Validación:</label>
+                            <input type="date" class="form-control" id="fecha_validacion" name="fecha_validacion">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tiempo_de_retención" class="form-label">Tiempo de retención:</label>
+                            <input type="text" class="form-control" id="tiempo_de_retención" name="tiempo_de_retención" placeholder="min-max">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="factor_de_capacidad" class="form-label">Factor de capacidad:</label>
+                            <input type="text" class="form-control" id="factor_de_capacidad" name="factor_de_capacidad" placeholder=">=">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="platos_teoricos" class="form-label">Platos teoricos:</label>
+                            <input type="text" class="form-control" id="platos_teoricos" name="platos_teoricos" placeholder=">=">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="asimetria" class="form-label">Asimetria:</label>
+                            <input type="text" class="form-control" id="asimetria" name="asimetria" placeholder="min-max">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="resolucion" class="form-label">Resolución:</label>
+                            <input type="text" class="form-control" id="resolucion" name="resolucion" placeholder=">=">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="precision_del_sistema" class="form-label">Precisión del sistema (RSD):</label>
+                            <input type="text" class="form-control" id="precision_del_sistema" name="precision_del_sistema" placeholder=">=2.0">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="señal_ruido" class="form-label">Señal ruido:</label>
+                            <input type="text" class="form-control" id="señal_ruido" name="señal_ruido" placeholder=">=">  
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="relacion_pico_valle" class="form-label">Relacion pico valle:</label>
+                            <input type="text" class="form-control" id="relacion_pico_valle" name="relacion_pico_valle" placeholder=">=">  
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100">Guardar Especificaciones</button>
+                    </form>
+             </div>
+        </body>
+</html>

@@ -15,3 +15,9 @@ footer{
 .text-principal{text-align: center;}
 
 .text-content{text-align: justify;}
+
+/*estilos de tabla de ingresos*/
+
+.celda-centrada{text-align: center; vertical-align: middle;}
+
+table, th, td{border: 1px solid black;}
