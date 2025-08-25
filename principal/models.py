@@ -29,8 +29,29 @@ class Especificaciones(models.Model):
 
     def __str__(self):
         return f"{self.nombre_producto} - {self.codigo_validacion}"
-
     
+class ResultadosUsuarios(models.Model):
+    #llave foranea que enlaza los resultados con una especificación
+    especificion=models.ForeignKey(Especificaciones, on_delete=models.CASCADE)
 
+    fecha_analisis=models.DateField()
+    lote=models.CharField(max_length=200)
+    numero_registro=models.IntegerField()
+    columna_codigo=models.CharField(max_length=255)
+    tiempo_retencion=models.FloatField()
+    factor_capacidad=models.FloatField()
+    platos_teoricos=models.IntegerField()
+    asimetria=models.FloatField()
+    resolucion=models.FloatField()
+    precision=models.FloatField()
+    señal_ruido=models.FloatField()
+    relacion_pico_valle=models.FloatField()
+    numero_secuencia=models.CharField(max_length=50)
+    observaciones=models.TextField()
+    cumple_especificaciones=models.BooleanField()
+    diligenciado_por=models.CharField(max_length=255)
+    revisado_por=models.CharField(max_length=255)
 
-
+    def __str__(self):
+        return f"{self.fecha_analisis} - {self.lote} - {self.numero_registro}"
+    
