@@ -24,7 +24,7 @@ class Especificaciones(models.Model):
     asimetria = models.CharField(max_length=50)
     resolucion = models.CharField(max_length=50)
     precision_del_sistema = models.CharField(max_length=50)
-    senial_ruido = models.CharField(max_length=50)
+    señal_ruido = models.CharField(max_length=50)
     relacion_pico_valle = models.CharField(max_length=50)
 
     def __str__(self):
