@@ -10,7 +10,7 @@ def tabla_resultados(request):#3
         else:
               form=ResultadosUsuariosForm()
 
-        return render(request, 'tabla.html', {'form':form})#
+        return render(request, 'tabla.html', {'form':form})#8
 
 #1.importa una función de django para renderizar (o mostrar) plantillas HTML.
 
@@ -24,6 +24,11 @@ def tabla_resultados(request):#3
 
 #6.valida los datos que sean correctos (ej. que el lote no este vacío, que los nummeros sea números, etc.)
 
-#7.e dice a django si los datos son validos, guarda automaticamente.
+#7.le dice a django si los datos son validos, guarda automaticamente.
 
-#.Django toma la solicitud y muestra el archivo HTML que esta en la carpeta templates.
+#8.Django toma la solicitud y muestra el archivo HTML que esta en la carpeta templates.
+
+def administrador_form(request):
+      return render(request, 'administrador.html')#9
+
+#9. esta función se encarga de mostrar la pagina del administrador.

@@ -31,7 +31,8 @@
             
         <!--ingreso de datos usuario-->
         <div class="container-fluid mt-4">
-            <form action="/guardar-datos" method="post">
+            <form action="{% url 'tabla_resultados' %}" method="post">
+                {% csrf_token %}
                 <div class="table-responsive">
                     <table>
                         <thead>
