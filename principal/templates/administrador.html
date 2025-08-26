@@ -32,88 +32,90 @@
             <!--formulario de especificaciones admin.-->
             <div class="container mt-5">
                     <h2 class="mb-4 text-center">Ingreso de Especificaciones</h2>
-                    <form action="/guardar-especificaciones" method="post" class="p-4 border rounded shadow-sm">
-                        
+                    <form action="{% url 'administrador' %}" method="post" class="p-4 border rounded shadow-sm">
+                        {% csrf_token %}
                         <div class="mb-3">
-                            <label for="metodologia" class="form-label">Nombre de la Metodología:</label>
-                            <input type="text" class="form-control" id="metodologia" name="metodologia" placeholder="Ingrese el nombre de la metodología">
+                            <label for="{{ form_admin.nombre_metodologia.id_for_label }}" class="form-label">Nombre de la Metodología:</label>
+                            {{form_admin.nombre_metodologia}}
                         </div>
 
                         <div class="mb-3">
-                            <label for="codigo_tecnica" class="form-label">Código de Técnica:</label>
-                            <input type="text" class="form-control" id="codigo_tecnica" name="codigo_tecnica" placeholder="Ingrese el código de técnica">
+                            <label for="{{ form_admin.codigo_tecnica.id_for_label }}" class="form-label">Código de Técnica:</label>
+                            {{form_admin.codigo_tecnica}}
                         </div>
 
                          <div class="mb-3">
-                            <label for="codigo_validacion" class="form-label">Código de Validación:</label>
-                            <input type="text" class="form-control" id="codigo_validacion" name="codigo_validacion" placeholder="Ingrese el código de validación">
+                            <label for="{{ form_admin.codigo_validacion.id_for_label }}" class="form-label">Código de Validación:</label>
+                            {{form_admin.codigo_validacion}}
+                            
                         </div>
 
                         <div class="mb-3">
-                            <label for="tipo_analisis" class="form-label">Tipo de Análisis:</label>
-                            <select class="form-select">
-                                <option value="VALORACIÓN">Valoración</option>
-                                <option value="DISOLUCIÓN">Disolución</Option>
-                                <Option value="IMPUREZAS">Impurezas</Option>
-                            </select>  
+                            <label for="{{ form_admin.tipo_analisis.id_for_label }}" class="form-label">Tipo de Análisis:</label>
+                            {{form_admin.tipo_analisis}}
+                            
                         </div>
 
                         <div class="mb-3">
-                            <label for="principio_activo" class="form-label">Principio Activo:</label>
-                            <input type="text" class="form-control" id="principio_activo" name="principio_activo" placeholder="Ingrese el principio activo">
+                            <label for="{{ form_admin.principio_activo.id_for_label }}" class="form-label">Principio Activo:</label>
+                            {{form_admin.principio_activo}}
                         </div>
 
                         <div class="mb-3">
-                            <label for="metodo_cuantificacion" class="form-label">Método de Cuantificación:</label>
-                            <select class="form-select">
-                                <option value="HPLC">HPLC</option>
-                                <option value="UPLC">UPLC</Option>
-                            </select>
+                            <label for="{{ form_admin.metodo_cuantificacion.id_for_label}}" class="form-label">Método de Cuantificación:</label>
+                            {{form_admin.metodo_cuantificacion}}
+                            
                         </div>
 
                         <div class="mb-3">
-                            <label for="fecha_validacion" class="form-label">Fecha de Validación:</label>
-                            <input type="date" class="form-control" id="fecha_validacion" name="fecha_validacion">
+                            <label for="{{form_admin.fecha_validacion.id_for_label}}" class="form-label">Fecha de Validación:</label>
+                            {{form_admin.fecha_validacion}}
+                            
                         </div>
 
                         <div class="mb-3">
-                            <label for="tiempo_de_retención" class="form-label">Tiempo de retención:</label>
-                            <input type="text" class="form-control" id="tiempo_de_retención" name="tiempo_de_retención" placeholder="min-max">  
+                            <label for="{{form_admin.tiempo_de_retención.id_for_label}}" class="form-label">Tiempo de retención:</label>
+                            {{form_admin.tiempo_de_retencion}}
                         </div>
 
                         <div class="mb-3">
-                            <label for="factor_de_capacidad" class="form-label">Factor de capacidad:</label>
-                            <input type="text" class="form-control" id="factor_de_capacidad" name="factor_de_capacidad" placeholder=">=">  
+                            <label for="{{form_admin.factor_de_capacidad.id_for_label}}" class="form-label">Factor de capacidad:</label>
+                            {{form_admin.factor_de_capacidad}}
+                             
                         </div>
 
                         <div class="mb-3">
-                            <label for="platos_teoricos" class="form-label">Platos teoricos:</label>
-                            <input type="text" class="form-control" id="platos_teoricos" name="platos_teoricos" placeholder=">=">  
+                            <label for="{{form_admin.platos_teoricos.id_for_label}}" class="form-label">Platos teoricos:</label>
+                            {{form_admin.platos_teoricos}}
+                              
                         </div>
 
                         <div class="mb-3">
-                            <label for="asimetria" class="form-label">Asimetria:</label>
-                            <input type="text" class="form-control" id="asimetria" name="asimetria" placeholder="min-max">  
+                            <label for="{{form_admin.asimetria.id_for_label}}" class="form-label">asimetria:</label>
+                            {{form_admin.asimetria}}
                         </div>
 
                         <div class="mb-3">
-                            <label for="resolucion" class="form-label">Resolución:</label>
-                            <input type="text" class="form-control" id="resolucion" name="resolucion" placeholder=">=">  
+                            <label for="{{form_admin.resolucion.id_for_label}}" class="form-label">Resolución:</label>
+                            {{form_admin.resolucion}}
                         </div>
 
                         <div class="mb-3">
-                            <label for="precision_del_sistema" class="form-label">Precisión del sistema (RSD):</label>
-                            <input type="text" class="form-control" id="precision_del_sistema" name="precision_del_sistema" placeholder=">=2.0">  
+                            <label for="{{form_admin.precision_del_sistema.id_for_label}}" class="form-label">Precisión del sistema (RSD):</label>
+                            {{form_admin.precision_del_sistema}}
+                             
                         </div>
 
                         <div class="mb-3">
-                            <label for="señal_ruido" class="form-label">Señal ruido:</label>
-                            <input type="text" class="form-control" id="señal_ruido" name="señal_ruido" placeholder=">=">  
+                            <label for="{{form_admin.señal_ruido.id_for_label}}" class="form-label">Señal ruido:</label>
+                            {{form_admin.señal_ruido}}
+                            
                         </div>
 
                         <div class="mb-3">
-                            <label for="relacion_pico_valle" class="form-label">Relacion pico valle:</label>
-                            <input type="text" class="form-control" id="relacion_pico_valle" name="relacion_pico_valle" placeholder=">=">  
+                            <label for="{{form_admin.relacion_pico_valle.id_for_label}}" class="form-label">Relacion pico valle:</label>
+                            {{form_admin.relacion_pico_valle}}
+                              
                         </div>
 
                         <button type="submit" class="btn btn-dark w-100">Guardar Especificaciones</button>

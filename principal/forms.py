@@ -23,3 +23,34 @@ class EspecificacionesForm(forms.ModelForm):
     class Meta:
         model=Especificaciones
         fields='__all__'
+        widgets={
+            'nombre_metodologia': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'Nombre de la Metodologia' }),
+
+            'codigo_tecnica': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'Código de Técnica' }),
+
+            'codigo_validacion': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'Codigo de Validación' }),
+
+            'tipo_analisis': forms.Select(attrs={'class': 'form-control'}),
+
+            'principio_activo': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'Principio Activo'}),
+
+            'metodo_cuantificacion': forms.Select(attrs={'class': 'form-control', 'placeholder':'Método de Cuantificación'}),
+
+            'fecha_validacion': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+
+            'tiempo_de_retencion': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'min - max'}),
+
+            'factor_de_capacidad': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'>='}),
+
+            'platos_teoricos': forms.NumberInput(attrs={'class': 'form-control', 'placeholder':'>='}),
+
+            'asimetria':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
+
+            'resolucion':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
+
+            'precision_del_sistema':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '<=2.0'}),
+
+            'señal_ruido':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
+
+            'relacion_pico_valle':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
+            }

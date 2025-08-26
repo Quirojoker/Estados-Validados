@@ -10,8 +10,8 @@ class Especificaciones(models.Model):
         ('HPLC', 'HPLC'),
         ('UPLC', 'UPLC'),
     )
-    nombre_producto=models.CharField(max_length=200)
-    metodologia=models.CharField(max_length=200)
+    
+    nombre_metodologia=models.CharField(max_length=200)
     codigo_tecnica=models.CharField(max_length=50)
     codigo_validacion=models.CharField(max_length=100)
     tipo_analisis=models.CharField(max_length=50, choices=ANALISIS_CHOICES)
@@ -28,7 +28,7 @@ class Especificaciones(models.Model):
     relacion_pico_valle = models.CharField(max_length=50)
 
     def __str__(self):
-        return f"{self.nombre_producto} - {self.codigo_validacion}"
+        return f"{self.nombre_metodologia} - {self.codigo_validacion}"
     
 class ResultadosUsuarios(models.Model):
     #llave foranea que enlaza los resultados con una especificación
