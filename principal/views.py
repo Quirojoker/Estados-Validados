@@ -28,7 +28,19 @@ def tabla_resultados(request):#3
 
 #8.Django toma la solicitud y muestra el archivo HTML que esta en la carpeta templates.
 
-def administrador_form(request):
-      return render(request, 'administrador.html')#9
+from .forms import EspecificacionesForm
 
-#9. esta función se encarga de mostrar la pagina del administrador.
+def administrador_form(request):
+      if request.method=='POST':
+            form=EspecificacionesForm(request.POST)
+            if form.is_valid():
+                form.save()
+      else:
+            form=EspecificacionesForm()
+
+      context={'form_admin':form}#9
+      return render(request, 'administrador.html', context)#10
+
+#9.estamos enviando el formulario a la plantilla HTML bajo la variable form_admin.
+
+#10. esta función se encarga de mostrar la pagina del administrador.
