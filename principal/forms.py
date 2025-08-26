@@ -17,7 +17,7 @@ class ResultadosUsuariosForm(forms.ModelForm):#3
 
 
 #formulario para el administrador
-from models import Especificaciones
+from .models import Especificaciones
 
 class EspecificacionesForm(forms.ModelForm):
     class Meta:
