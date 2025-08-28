@@ -56,3 +56,9 @@ def administrador_form(request):
 #12.esta linea dice a django busca en el modelo de especificaciones y traeme todos los objetos, el resultado se guarda en la variable especificaciones.
 
 #13.le estamos pasando dos cosas a la plantilla: el formulario (form) y la lista de especificaiones.
+
+def indice_productos(request):#3
+      especificaciones=Especificaciones.objects.all()#12
+      context={'especificaciones':especificaciones}
+      return render(request, '3.indice.html', context)#8
+
