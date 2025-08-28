@@ -1,5 +1,6 @@
 from django.shortcuts import render#1
 from .forms import ResultadosUsuariosForm#2
+from .models import Especificaciones#11
 
 def tabla_resultados(request):#3
         if request.method=='POST':#4
@@ -8,9 +9,14 @@ def tabla_resultados(request):#3
                   form.save()#7
         
         else:
-              form=ResultadosUsuariosForm()
+              form=ResultadosUsuariosForm()  
 
-        return render(request, 'tabla.html', {'form':form})#8
+        especificaciones=Especificaciones.objects.all()#12
+        context={'form':form, 'especificaiones':especificaciones}#13
+
+      
+
+        return render(request, '1.tabla.html', context)#8
 
 #1.importa una función de django para renderizar (o mostrar) plantillas HTML.
 
@@ -39,8 +45,14 @@ def administrador_form(request):
             form=EspecificacionesForm()
 
       context={'form_admin':form}#9
-      return render(request, 'administrador.html', context)#10
+      return render(request, '2.administrador.html', context)#10
 
 #9.estamos enviando el formulario a la plantilla HTML bajo la variable form_admin.
 
 #10. esta función se encarga de mostrar la pagina del administrador.
+
+#11.importamos el modelo de especificaciones llamar la base de datos.
+
+#12.esta linea dice a django busca en el modelo de especificaciones y traeme todos los objetos, el resultado se guarda en la variable especificaciones.
+
+#13.le estamos pasando dos cosas a la plantilla: el formulario (form) y la lista de especificaiones.

@@ -32,7 +32,7 @@ class Especificaciones(models.Model):
     
 class ResultadosUsuarios(models.Model):
     #llave foranea que enlaza los resultados con una especificación
-    especificion=models.ForeignKey(Especificaciones, on_delete=models.CASCADE)
+    especificacion=models.ForeignKey(Especificaciones, on_delete=models.CASCADE)
 
     fecha_analisis=models.DateField()
     lote=models.CharField(max_length=200)
