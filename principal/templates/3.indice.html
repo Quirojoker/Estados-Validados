@@ -38,8 +38,8 @@
                 <ul class="list-group"> 
                     {% for especificacion in especificaciones %}
                         <li class="list-group-item">
-                            {{ especificacion.nombre_metodologia }} -
-                            {{ especificacion.codigo_tecnica}}  
+                            <a href="{% url 'detalle_producto' especificacion.id %}">{{ especificacion.nombre_metodologia }} -
+                            {{ especificacion.codigo_tecnica}} </a>                             
                         </li>
                     {% endfor %}
                 </ul>

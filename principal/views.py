@@ -1,23 +1,24 @@
 from django.shortcuts import render#1
-from .forms import ResultadosUsuariosForm#2
+#from .forms import ResultadosUsuariosForm#2
 from .models import Especificaciones#11
 from django.db.models import Q #14 
+from django.shortcuts import get_object_or_404#19
 
-def tabla_resultados(request):#3
-        if request.method=='POST':#4
-            form=ResultadosUsuariosForm(request.POST)#5
-            if form. is_valid():#6
-                  form.save()#7
+#def tabla_resultados(request):#3
+        #if request.method=='POST':#4
+            #form=ResultadosUsuariosForm(request.POST)#5
+            #if form. is_valid():#6
+                  #form.save()#7
         
-        else:
-              form=ResultadosUsuariosForm()  
+        #else:
+              #form=ResultadosUsuariosForm()  
 
-        especificaciones=Especificaciones.objects.all()#12
-        context={'form':form, 'especificaiones':especificaciones}#13
+        #especificaciones=Especificaciones.objects.all()#12
+        #context={'form':form, 'especificaiones':especificaciones}#13
 
       
 
-        return render(request, '1.tabla.html', context)#8
+        #return render(request, '1.tabla.html', context)#8
 
 #1.importa una función de django para renderizar (o mostrar) plantillas HTML.
 
@@ -79,3 +80,17 @@ def indice_productos(request):#3
 #17.aca django filtra la base de datos. busca si el texto del campo codigo de tecnica contiene la palabra que el usuario escribió. el i en contains hace que la bussqueda no distinga entre mayusculas y minusculas, el | barra vertical significa "o" en django. esto nos permite buscar ¿en múltiples campos.
 
 #18.se agrega la variable query al contexto para que podamos usarla en html si queremos.
+
+def detalle_producto(request, id):#20
+      especificacion=get_object_or_404(Especificaciones, id=id)#21
+      context={'especificacion': especificacion}
+      return render(request, '1.tabla.html', context)
+
+#19.django que traiga la función para usarla.
+
+#20.la fución recibe el 'id'.
+
+#21. busca el objeto por su id o devuelve un error 404 si no lo encuentra.
+
+#22. muestra la información de un solo producto.
+

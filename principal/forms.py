@@ -42,7 +42,7 @@ class EspecificacionesForm(forms.ModelForm):
 
             'factor_de_capacidad': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'>='}),
 
-            'platos_teoricos': forms.NumberInput(attrs={'class': 'form-control', 'placeholder':'>='}),
+            'platos_teoricos': forms.TextInput(attrs={'class': 'form-control', 'placeholder':'>='}),
 
             'asimetria':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
 

@@ -31,34 +31,35 @@
             
         <!--ingreso de datos usuario-->
         <div class="container-fluid mt-4">
-            <form action="{% url 'tabla_resultados' %}" method="post">
+            <form action="{% url 'indice' %}" method="post">
                 {% csrf_token %}
                 <div class="table-responsive">
                     <table>
                         <thead>
-                            <tr>
-                                <th colspan="2">NOMBRE DE LA METODOLOGIA</th>
-                                <th class="celda-centrada" colspan="16">INGRESA EL NOMBRE DEL PROUCTO EL ADMINISTRADOR</th>
-                            </tr>
+                             <th class="celda-centrada" colspan="19">ESTADO VALIDADO</th>
                         </thead>
                         <tbody>
                             <tr>
+                                <th colspan="2">NOMBRE DE LA METODOLOGIA</th>
+                                <th class="celda-centrada" colspan="16">{{especificacion.nombre_metodologia}}</th>
+                            </tr>
+                            <tr>
                                 <th colspan="2">CÓDIGO TECNICA</th>
-                                <td colspan="7">INGRESA EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.codigo_tecnica}}</td>
                                 <th colspan="2">PRINCIPIO ACTIVO</th>
-                                <td colspan="7">INGRESA EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.principio_activo}}</td>
                             </tr>
                             <tr>
                                 <th colspan="2">CÓDIGO DE VALIDACIÓN</th>
-                                <td colspan="7">INGRESAR EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.codigo_validacion}}</td>
                                 <th colspan="2">METODO DE CUANTIFICACIÓN</th>
-                                <td colspan="7">INGRESA EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.metodo_cuantificacion}}</td>
                             </tr>
                             <tr>
                                 <th colspan="2">TIPO DE ANÁLISIS</th>
-                                <td colspan="7">INGRESAR EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.tipo_analisis}}</td>
                                 <th colspan="2">FECHA DE VALIDACIÓN</th>
-                                <td colspan="7">INGRESA EL ADMINISTRADOR</td>
+                                <td colspan="7">{{especificacion.fecha_validacion| date:"d M Y"}}</td>
                             </tr>
                             <tr>
                                 <th rowspan="4" class="celda-centrada">FECHA DE ANÁLISIS</th>
@@ -84,17 +85,17 @@
                                 <td class="celda-centrada">RELACIÓN PICO VALLE</td>
                             </tr>
                             <tr>
-                                <td colspan="8" class="celda-centrada">ESPECIFICACIONES DEL METODO</td>
+                                <th colspan="8" class="celda-centrada">ESPECIFICACIONES DEL METODO</th>
                             </tr>
                             <tr>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
-                                <td class="celda-centrada">ingresa el administrador</td>
+                                <td class="celda-centrada">{{especificacion.tiempo_de_retencion}}</td>
+                                <td class="celda-centrada">{{especificacion.factor_de_capacidad}}</td>
+                                <td class="celda-centrada">{{especificacion.platos_teoricos}}</td>
+                                <td class="celda-centrada">{{especificacion.asimetria}}</td>
+                                <td class="celda-centrada">{{especificacion.resolucion}}</td>
+                                <td class="celda-centrada">{{especificacion.precision_del_sistema}}</td>
+                                <td class="celda-centrada">{{especificacion.señal_ruido}}</td>
+                                <td class="celda-centrada">{{especificacion.relacion_pico_valle}}</td>
                             </tr>
                             <tr>
                                 <td><input type="date" class="form-control" class="form-control-sm"></td>
