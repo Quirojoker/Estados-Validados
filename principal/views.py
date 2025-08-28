@@ -1,6 +1,7 @@
 from django.shortcuts import render#1
 from .forms import ResultadosUsuariosForm#2
 from .models import Especificaciones#11
+from django.db.models import Q #14 
 
 def tabla_resultados(request):#3
         if request.method=='POST':#4
@@ -58,7 +59,23 @@ def administrador_form(request):
 #13.le estamos pasando dos cosas a la plantilla: el formulario (form) y la lista de especificaiones.
 
 def indice_productos(request):#3
+      query=request.GET.get('q')#15
       especificaciones=Especificaciones.objects.all()#12
-      context={'especificaciones':especificaciones}
+
+      if query:#16
+            especificaciones=Especificaciones.objects.filter(
+            Q(codigo_tecnica__icontains=query) |
+            Q(nombre_metodologia__icontains=query)
+            )#17
+      context={'especificaciones':especificaciones, 'query':query}#18
       return render(request, '3.indice.html', context)#8
 
+#14.importamos Q para poder hacer busquedas que revisen varios campos a la vez.
+
+#15.obtiene el texto que el usuario escribio en la barra de busquedad.en indice.html se agrego name="q".
+
+#16.revisa la variable query tiene algún texto. si es asi ejecuta la siguiente linea.
+
+#17.aca django filtra la base de datos. busca si el texto del campo codigo de tecnica contiene la palabra que el usuario escribió. el i en contains hace que la bussqueda no distinga entre mayusculas y minusculas, el | barra vertical significa "o" en django. esto nos permite buscar ¿en múltiples campos.
+
+#18.se agrega la variable query al contexto para que podamos usarla en html si queremos.
