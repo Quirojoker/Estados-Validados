@@ -1,0 +1,9 @@
+# Archivos y directorios temporales de Python
+__pycache__/
+*.pyc
+
+# Archivo de la base de datos de SQLite
+db.sqlite3
+
+# Entorno virtual
+venv/

@@ -32,15 +32,15 @@ urlpatterns = [
 
 #objetivo 1: Añadir validación al formulario para campos obligatorios. Si un campo como el número de registro (numero_registro) no se llena, no se debe permitir el envío del formulario.
 
-#Objetivo 1: Mejorar la experiencia de usuario en el panel de administrador.
+#Objetivo 2: Mejorar la experiencia de usuario en el panel de administrador.
 
-#Objetivo 2: Hacer que los resultados sean visibles y editables en el panel de administrador.
+#Objetivo 3: Hacer que los resultados sean visibles y editables en el panel de administrador.
 
-#Objetivo 3: Crear una nueva URL para acceder a la página que mostrará la lista de resultados.
+#Objetivo 4: Crear una nueva URL para acceder a la página que mostrará la lista de resultados.
 
-#Objetivo 4: Escribir una nueva función de vista en tu archivo views.py.
+#Objetivo 5: Escribir una nueva función de vista en tu archivo views.py.
 
-#Objetivo 5: Crear una nueva plantilla HTML para mostrar los datos en una tabla.
+#Objetivo 6: Crear una nueva plantilla HTML para mostrar los datos en una tabla.
 
-#Objetivo 6: Agregar un enlace en la página principal para que puedas navegar a esta nueva página con la lista de resultados.
+#Objetivo 7: Agregar un enlace en la página principal para que puedas navegar a esta nueva página con la lista de resultados.
 
