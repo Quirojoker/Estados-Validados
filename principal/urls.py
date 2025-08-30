@@ -9,5 +9,9 @@ urlpatterns = [
     path('administrador/', views.administrador_form, name='administrador'),
 
     path('detalle/<int:id>/', views.detalle_producto,name='detalle_producto'),#1
+
+    path('guardar_resultados/<int:id>', views.guardar_resultados, name='guardar_resultados'),#2
 ]
 #1. el <int:id> es un marcador ue captura el numero del producto y se lo pasa a la función.
+
+#2. la url para guardar los resultados

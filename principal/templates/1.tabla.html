@@ -31,7 +31,7 @@
             
         <!--ingreso de datos usuario-->
         <div class="container-fluid mt-4">
-            <form action="{% url 'indice' %}" method="post">
+            <form action="{% url 'guardar_resultados' especificacion.id %}" method="post">
                 {% csrf_token %}
                 <div class="table-responsive">
                     <table>
@@ -98,28 +98,28 @@
                                 <td class="celda-centrada">{{especificacion.relacion_pico_valle}}</td>
                             </tr>
                             <tr>
-                                <td><input type="date" class="form-control" class="form-control-sm"></td>
-                                <td><input type="text" placeholder="lote" class="form-control" style="min-width: 150px;"></td>
-                                <td><input type="number" placeholder="nr" class="form-control" form="form-control-sm"></td>
-                                <td><input type="text" placeholder="descripción/cod" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" step="0.1" placeholder="TR" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" step="0.1" placeholder="k'" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" placeholder="pt" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" step="0.1" placeholder="as" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" step="0.1" placeholder="Rs" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" step="0.1" placeholder="RSD" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" placeholder="S/N" class="form-control" class="form-control-sm"></td>
-                                <td><input type="number" placeholder="P/V" class="form-control" class="form-control-sm"></td>
-                                <td><input type="text" placeholder="#" class="form-control" class="form-control-sm"></td>
-                                <td><input type="text" placeholder="OBSERVACIONES" class="form-control" class="form-control-sm"></td>
+                                <td><input type="date" name="fecha_analisis" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="lote" placeholder="lote" class="form-control" style="min-width: 150px;" required></td>
+                                <td><input type="text" name="numero_registro" placeholder="nr" class="form-control" form="form-control-sm" required></td>
+                                <td><input type="text" name="columna_codigo" placeholder="descripción/cod" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="tiempo_retencion" step="0.1" placeholder="TR" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="factor_capacidad" step="0.1" placeholder="k'" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="platos_teoricos" placeholder="pt" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="asimetria" step="0.1" placeholder="as" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="resolucion" step="0.1" placeholder="Rs" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="number" name="precision" step="0.1" placeholder="RSD" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="señal_ruido" placeholder="S/N" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="relacion_pico_valle" placeholder="P/V" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="numero_secuencia" placeholder="#" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="observaciones" placeholder="OBSERVACIONES" class="form-control" class="form-control-sm" required></td>
                                 <td>
-                                    <select name="cumple-especificaciones" id="cumple-especificaciones" class="form-select">
+                                    <select name="cumple_especificaciones" id="cumple-especificaciones" class="form-select" required>
                                         <option value="SI">SI</option>
                                         <Option value="NO">NO</Option>
                                     </select>
                                 </td>
-                                <td><input type="text" placeholder="firma" class="form-control" class="form-control-sm"></td>
-                                <td><input type="text" placeholder="firma" class="form-control" class="form-control-sm"></td>
+                                <td><input type="text" name="diligenciado_por" placeholder="firma" class="form-control" class="form-control-sm" required></td>
+                                <td><input type="text" name="revisado_por" placeholder="firma" class="form-control" class="form-control-sm" required></td>
                                 <td colspan="17" style="text-align: right;">
                                     <button type="submit" class="btn btn-dark">GUARDAR</button>
                                 </td>

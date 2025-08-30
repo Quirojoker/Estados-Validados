@@ -3,6 +3,9 @@ from django.shortcuts import render#1
 from .models import Especificaciones#11
 from django.db.models import Q #14 
 from django.shortcuts import get_object_or_404#19
+from django.http import HttpResponse#23
+from django.shortcuts import redirect#25
+from .models import ResultadosUsuarios#29
 
 #def tabla_resultados(request):#3
         #if request.method=='POST':#4
@@ -94,3 +97,79 @@ def detalle_producto(request, id):#20
 
 #22. muestra la información de un solo producto.
 
+
+#def guardar_resultados(request):#24
+      #return HttpResponse ("¡Datos recibidos!")
+
+#23. esta herramiente permite que tu vista le envie una respuesta simple de vuelta al navegador.
+
+#24. esta función es una prueba para verificar si estan conectadas la urls y la views.
+
+
+
+def guardar_resultados(request, id):#26
+      if request.method=='POST':#27
+            try:
+                  especificacion=Especificaciones.objects.get(pk=id)#28
+
+                  cumple_especificaciones_valor=False
+                  if request.POST.get('cumple_especificaciones')=='SI':
+                        cumple_especificaciones_valor=True
+
+                  resultados=ResultadosUsuarios.objects.create(#30
+                  especificacion=especificacion,#31
+
+                  fecha_analisis=request.POST.get('fecha_analisis'),
+
+                  lote=request.POST.get('lote'),
+
+                  numero_registro=request.POST.get('numero_registro'),
+
+                  columna_codigo=request.POST.get('columna_codigo'),
+
+                  tiempo_retencion=request.POST.get('tiempo_retencion'),
+
+                  factor_capacidad=request.POST.get('factor_capacidad'),
+
+                  platos_teoricos=request.POST.get('platos_teoricos'),
+
+                  asimetria=request.POST.get('asimetria'),
+
+                  resolucion=request.POST.get('resolucion'),
+
+                  precision=request.POST.get('precision'),
+
+                  señal_ruido=request.POST.get('señal_ruido'),
+
+                  relacion_pico_valle=request.POST.get('relacion_pico_valle'),
+
+                  numero_secuencia=request.POST.get('numero_secuencia'),
+
+                  observaciones=request.POST.get('observaciones'),
+
+                  cumple_especificaciones=cumple_especificaciones_valor,
+
+                  diligenciado_por=request.POST.get('diligenciado_por'),
+
+                  revisado_por=request.POST.get('revisado_por'),
+                  )
+                  
+                  return redirect('indice')
+
+            except Especificaciones.DoesNotExist:
+                  return HttpResponse("ERROR: la especificación no existe.", status=404)
+      return redirect('indice')
+
+#25. envia al usuario a otra pagina despues que cpmplete una acción. envia al usuario  al pagina principal que por el momento es indice.
+
+#26. la función de guardar resultados para que sepa cuando la url que funcipon tiene que llamar (request) es un objeto de django crea y contiene toda la información sobre la petición que hizo al navegador.
+
+#27. este condicional se asegura que solo se procesar los datos que vienen de un formulario.
+
+#28. se crea una variable y dentro de ella tomamos el modelo de especificaciones, objects.get el (ORM) este es un sistema mapeo objeto relacional su trabajo es traducir los comando de python.(pk=id) le dice a django que registro buscar pk es primary key (clave principal) es el nombre tecnico para el id unico de cada registro en la base de datos. y se guarda en una variable especificacion.
+
+#29. importamos el archivo models con la clase resultados usuarios.
+
+#30. esta intrucción le dice a django que cree un nuevo registro en la tabla de resultadosusuarios y lo guarde.
+
+#31. esta linea hace la conexión. el nuevo registro de resultados que estoy creando pertenece al objeto de especificación que se encontro antes crea el vinculo de las dos tablas
