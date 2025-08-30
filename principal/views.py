@@ -108,6 +108,8 @@ def detalle_producto(request, id):#20
 
 
 def guardar_resultados(request, id):#26
+      print(request.POST)
+      print(request.POST.get('numero_registro'))
       if request.method=='POST':#27
             try:
                   especificacion=Especificaciones.objects.get(pk=id)#28
