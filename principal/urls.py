@@ -19,6 +19,7 @@ urlpatterns = [
 
     path('guardar_resultados/<int:id>', views.guardar_resultados, name='guardar_resultados'),#2
 ]
+
 #1. el <int:id> es un marcador ue captura el numero del producto y se lo pasa a la función.
 
 #2. la url para guardar los resultados
@@ -28,6 +29,8 @@ urlpatterns = [
 #objetivos del paso 4
 
 #lista de los objetivos del "Paso 4":
+
+#objetivo 1: Añadir validación al formulario para campos obligatorios. Si un campo como el número de registro (numero_registro) no se llena, no se debe permitir el envío del formulario.
 
 #Objetivo 1: Mejorar la experiencia de usuario en el panel de administrador.
 
