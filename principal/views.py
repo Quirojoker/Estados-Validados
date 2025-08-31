@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404#19
 from django.http import HttpResponse#23
 from django.shortcuts import redirect#25
 from .models import ResultadosUsuarios#29
+from django.contrib import messages#32
 
 #def tabla_resultados(request):#3
         #if request.method=='POST':#4
@@ -46,9 +47,10 @@ def administrador_form(request):
             form=EspecificacionesForm(request.POST)
             if form.is_valid():
                 form.save()
+                messages.success(request, "Especificaciones guardadas correctamente")#33
+            return redirect ('administrador')#34
       else:
             form=EspecificacionesForm()
-
       context={'form_admin':form}#9
       return render(request, '2.administrador.html', context)#10
 
@@ -174,4 +176,10 @@ def guardar_resultados(request, id):#26
 
 #30. esta intrucción le dice a django que cree un nuevo registro en la tabla de resultadosusuarios y lo guarde.
 
-#31. esta linea hace la conexión. el nuevo registro de resultados que estoy creando pertenece al objeto de especificación que se encontro antes crea el vinculo de las dos tablas
+#31. esta linea hace la conexión. el nuevo registro de resultados que estoy creando pertenece al objeto de especificación que se encontro antes crea el vinculo de las dos tablas.
+
+#32. esta linea importa el modulo messages.
+
+#33. se agrega linea de codigo para mostrar un mensaje con exito.
+
+#34. retornamos a la misma pagina.

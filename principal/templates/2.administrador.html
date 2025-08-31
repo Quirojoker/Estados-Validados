@@ -32,6 +32,15 @@
             <!--formulario de especificaciones admin.-->
             <div class="container mt-5">
                     <h2 class="mb-4 text-center">Ingreso de Especificaciones</h2>
+                    {% if messages %}
+                        <div class="container mt-3">
+                            {% for message in messages %}
+                                <div class="alert alert-success" role="alert">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                     <form action="{% url 'administrador' %}" method="post" class="p-4 border rounded shadow-sm">
                         {% csrf_token %}
                         <div class="mb-3">
