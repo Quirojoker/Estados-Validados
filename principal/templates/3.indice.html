@@ -27,6 +27,7 @@
                         </div>
                     </div>
                 </nav>
+            
             <div class="container text-center">
                 <h1 class="text-center">ESTADOS VALIDADOS UP SOLIDOS</h1><br>
                 
@@ -34,12 +35,14 @@
                     <input type="text" name="q" placeholder="Buscar por producto o código..." class="form-control d-inline-block w-50">
                     <button type="submit" class="btn btn-dark ms-2">Buscar</button>
                 </form>
-                <p>ingresar resultados:</p>
+                <p>Ingreso y Visualización de Datos:</p>
                 <ul class="list-group"> 
                     {% for especificacion in especificaciones %}
                         <li class="list-group-item">
-                            <a href="{% url 'detalle_producto' especificacion.id %}">{{ especificacion.nombre_metodologia }} -
-                            {{ especificacion.codigo_tecnica}} </a>                             
+                            <a href="{% url 'detalle_producto' especificacion.id %}" class="btn btn-dark">{{ especificacion.nombre_metodologia }} -
+                            {{ especificacion.codigo_tecnica}} - {{especificacion.tipo_analisis}} </a>
+                            |
+                            <a href="{% url 'lista_resultados_producto' id=especificacion.id %}" class="btn btn-secondary btn-sm">Ver resultados</a>                          
                         </li>
                     {% endfor %}
                 </ul>

@@ -159,9 +159,9 @@ def guardar_resultados(request, id):#26
                   )
                   
                   return redirect('indice')
-
+            
             except Especificaciones.DoesNotExist:
-                  return HttpResponse("ERROR: la especificación no existe.", status=404)
+                  return HttpResponse("ERROR: la especificación no existe.", status=404)         
       return redirect('indice')
 
 #25. envia al usuario a otra pagina despues que cpmplete una acción. envia al usuario  al pagina principal que por el momento es indice.
@@ -183,3 +183,23 @@ def guardar_resultados(request, id):#26
 #33. se agrega linea de codigo para mostrar un mensaje con exito.
 
 #34. retornamos a la misma pagina.
+
+def lista_resultados_producto(request, id):
+      especificacion=get_object_or_404(Especificaciones, pk=id)#35
+      
+      resultados=ResultadosUsuarios.objects.filter(especificacion=especificacion).order_by('fecha_analisis')#36
+
+      context={
+            'especificacion':especificacion,
+            'resultados':resultados            
+            }#37
+      
+      return render(request, '4.lista_resultados.html', context)#38
+
+#35. esta linea busca el objeto especificaciones qeu corresponde al id de la URL. si no la encuentra sale error 404.
+
+#36. esto es para filtrar para evitar que otros productos se filtren y se organicen por orden de fecha de analisis.
+
+#37. preparar los datos para enviar a la plantilla.
+
+#38. renderiza (muestra) la pnatilla HTML y le pasa los datos.

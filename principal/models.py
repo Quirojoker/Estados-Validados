@@ -28,7 +28,7 @@ class Especificaciones(models.Model):
     relacion_pico_valle = models.CharField(max_length=50)
 
     def __str__(self):
-        return f"{self.nombre_metodologia} - {self.codigo_validacion}"
+        return f"{self.nombre_metodologia} - {self.codigo_validacion} - {self.tipo_analisis}"
     
 class ResultadosUsuarios(models.Model):
     #llave foranea que enlaza los resultados con una especificación
