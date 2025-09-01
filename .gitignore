@@ -9,3 +9,5 @@ db.sqlite3
 venv/
 ~$jetivos del paso 4.docx
 objetivos del paso 4.docx
+~WRL0003.tmp
+principal/templates/index.html
