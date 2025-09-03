@@ -1,6 +1,7 @@
 #formulario para el usuario
 from django import forms#1
 from .models import ResultadosUsuarios#2
+from django.contrib.auth.forms import UserCreationForm
 
 class ResultadosUsuariosForm(forms.ModelForm):#3
     class Meta:#4
@@ -54,3 +55,10 @@ class EspecificacionesForm(forms.ModelForm):
 
             'relacion_pico_valle':forms.TextInput(attrs={'class': 'form-control', 'placeholder': '>='}),
             }
+        
+        
+class RegistroForm(UserCreationForm):
+    email=forms.EmailField(label='Correo Electrónico')
+
+    class Meta(UserCreationForm.Meta):
+        fields=UserCreationForm.Meta.fields + ('email',)

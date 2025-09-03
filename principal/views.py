@@ -7,6 +7,9 @@ from django.http import HttpResponse#23
 from django.shortcuts import redirect#25
 from .models import ResultadosUsuarios#29
 from django.contrib import messages#32
+from django.contrib.auth.forms import UserChangeForm#39
+from .forms import RegistroForm#40
+from django.contrib.auth.decorators import login_required#42
 
 #def tabla_resultados(request):#3
         #if request.method=='POST':#4
@@ -42,6 +45,7 @@ from django.contrib import messages#32
 
 from .forms import EspecificacionesForm
 
+@login_required
 def administrador_form(request):
       if request.method=='POST':
             form=EspecificacionesForm(request.POST)
@@ -64,6 +68,7 @@ def administrador_form(request):
 
 #13.le estamos pasando dos cosas a la plantilla: el formulario (form) y la lista de especificaiones.
 
+@login_required
 def indice_productos(request):#3
       query=request.GET.get('q')#15
       especificaciones=Especificaciones.objects.all()#12
@@ -85,7 +90,7 @@ def indice_productos(request):#3
 #17.aca django filtra la base de datos. busca si el texto del campo codigo de tecnica contiene la palabra que el usuario escribió. el i en contains hace que la bussqueda no distinga entre mayusculas y minusculas, el | barra vertical significa "o" en django. esto nos permite buscar ¿en múltiples campos.
 
 #18.se agrega la variable query al contexto para que podamos usarla en html si queremos.
-
+@login_required
 def detalle_producto(request, id):#20
       especificacion=get_object_or_404(Especificaciones, id=id)#21
       context={'especificacion': especificacion}
@@ -108,7 +113,7 @@ def detalle_producto(request, id):#20
 #24. esta función es una prueba para verificar si estan conectadas la urls y la views.
 
 
-
+@login_required
 def guardar_resultados(request, id):#26
       print(request.POST)
       print(request.POST.get('numero_registro'))
@@ -184,6 +189,7 @@ def guardar_resultados(request, id):#26
 
 #34. retornamos a la misma pagina.
 
+@login_required
 def lista_resultados_producto(request, id):
       especificacion=get_object_or_404(Especificaciones, pk=id)#35
       
@@ -203,3 +209,24 @@ def lista_resultados_producto(request, id):
 #37. preparar los datos para enviar a la plantilla.
 
 #38. renderiza (muestra) la pnatilla HTML y le pasa los datos.
+
+def registro(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            form.save()
+            username=form.cleaned_data.get('username')
+            messages.success(request, f'¡Cuenta creada para {username}! Ya puedes iniciar sesión.')
+            return redirect('login') #41 
+        else:
+             messages.error(request, 'Error al registrar la cuenta. Revisa los datos e intenta de nuevo')
+    else:
+        form = RegistroForm()
+
+    context = {'form': form}
+    return render(request, 'registration/register.html', context)
+
+#39. el formulario creado en forms.py.
+#40. importamos el formulario de registro.
+#41. Redirige al usuario a la página de inicio de sesión.
+

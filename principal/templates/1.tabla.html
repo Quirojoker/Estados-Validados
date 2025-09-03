@@ -13,7 +13,7 @@
 <!--menu-->
             <nav class="navbar navbar-expand-sm navbar-light">
                 <div class="container-fluid">        
-                    <a class="navbar-brand" href="#">
+                    <a class="navbar-brand" href="{% url 'indice' %}">
                         <img src="{% static 'imagenes/chemistry-lab-instrument.svg' %}" alt="lab" width="32" height="30">quiroLAB
                     </a>       
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,7 +22,7 @@
                     <div class="collapse navbar-collapse" id="navbarNav">
                         <ul class="navbar-nav ms-auto">
                             <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="index.html">INICIO</a>
+                                <a class="nav-link active" aria-current="page" href="{% url 'indice' %}" >INICIO</a>
                             </li>          
                         </ul>
                     </div>
