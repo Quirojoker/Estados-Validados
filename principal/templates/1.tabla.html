@@ -8,9 +8,11 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <title>tabla qLAB</title>
 </head>
-    <body>
-         
-<!--menu-->
+
+    <body> 
+        <div id="particles-js"></div>       
+        <!--menu-->
+        <div class="content">
             <nav class="navbar navbar-expand-sm navbar-light">
                 <div class="container-fluid">        
                     <a class="navbar-brand" href="{% url 'indice' %}">
@@ -30,106 +32,220 @@
             </nav>  
             
         <!--ingreso de datos usuario-->
-        <div class="container-fluid mt-4">
-            <form action="{% url 'guardar_resultados' especificacion.id %}" method="post">
-                {% csrf_token %}
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                             <th class="celda-centrada" colspan="19">ESTADO VALIDADO</th>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <th colspan="2">NOMBRE DE LA METODOLOGIA</th>
-                                <th class="celda-centrada" colspan="16">{{especificacion.nombre_metodologia}}</th>
-                            </tr>
-                            <tr>
-                                <th colspan="2">CÓDIGO TECNICA</th>
-                                <td colspan="7">{{especificacion.codigo_tecnica}}</td>
-                                <th colspan="2">PRINCIPIO ACTIVO</th>
-                                <td colspan="7">{{especificacion.principio_activo}}</td>
-                            </tr>
-                            <tr>
-                                <th colspan="2">CÓDIGO DE VALIDACIÓN</th>
-                                <td colspan="7">{{especificacion.codigo_validacion}}</td>
-                                <th colspan="2">METODO DE CUANTIFICACIÓN</th>
-                                <td colspan="7">{{especificacion.metodo_cuantificacion}}</td>
-                            </tr>
-                            <tr>
-                                <th colspan="2">TIPO DE ANÁLISIS</th>
-                                <td colspan="7">{{especificacion.tipo_analisis}}</td>
-                                <th colspan="2">FECHA DE VALIDACIÓN</th>
-                                <td colspan="7">{{especificacion.fecha_validacion| date:"d M Y"}}</td>
-                            </tr>
-                            <tr>
-                                <th rowspan="4" class="celda-centrada">FECHA DE ANÁLISIS</th>
-                                <th rowspan="4" class="celda-centrada">LOTE</th>
-                                <th rowspan="4" class="celda-centrada">NUMERO DE REGISTRO</th>
-                                <th rowspan="4" class="celda-centrada">COLUMNA/CODIGO DE COLUMNA</th>
-                                <th colspan="8" class="celda-centrada">CONDICIONES DEL METODO</th>
-                                <th rowspan="4" class="celda-centrada">NUMERO DE SECUENCIA</th>
-                                <th rowspan="4" class="celda-centrada">OBSERVACIONES</th>
-                                <th rowspan="4" class="celda-centrada">¿CUMPLE LAS ESPECIFICACIONES?</th>
-                                <th rowspan="4" class="celda-centrada">DILIGENCIADO POR</th>
-                                <th rowspan="4" class="celda-centrada">REVISADO POR</th>
-                                <th rowspan="4" class="celda-centrada">ENVIO DE INFORMACIÓN</th>
-                            </tr>
-                            <tr>
-                                <td class="celda-centrada">TIEMPO DE RETENCIÓN</td>
-                                <td class="celda-centrada">FACTOR DE CAPACIDAD</td>
-                                <td class="celda-centrada">PLATOS TEORICOS</td>
-                                <td class="celda-centrada">ASIMETRIA</td>
-                                <td class="celda-centrada">RESOLUCIÓN (Rs)</td>
-                                <td class="celda-centrada">PRECISIÓN DEL SISTEMA (RSD) STD1</td>
-                                <td class="celda-centrada">SEÑAL RUIDO</td>
-                                <td class="celda-centrada">RELACIÓN PICO VALLE</td>
-                            </tr>
-                            <tr>
-                                <th colspan="8" class="celda-centrada">ESPECIFICACIONES DEL METODO</th>
-                            </tr>
-                            <tr>
-                                <td class="celda-centrada">{{especificacion.tiempo_de_retencion}}</td>
-                                <td class="celda-centrada">{{especificacion.factor_de_capacidad}}</td>
-                                <td class="celda-centrada">{{especificacion.platos_teoricos}}</td>
-                                <td class="celda-centrada">{{especificacion.asimetria}}</td>
-                                <td class="celda-centrada">{{especificacion.resolucion}}</td>
-                                <td class="celda-centrada">{{especificacion.precision_del_sistema}}</td>
-                                <td class="celda-centrada">{{especificacion.señal_ruido}}</td>
-                                <td class="celda-centrada">{{especificacion.relacion_pico_valle}}</td>
-                            </tr>
-                            <tr>
-                                <td><input type="date" name="fecha_analisis" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="lote" placeholder="lote" class="form-control" style="min-width: 150px;" required></td>
-                                <td><input type="text" name="numero_registro" placeholder="nr" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="columna_codigo" placeholder="descripción/cod" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="tiempo_retencion" step="0.1" placeholder="TR" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="factor_capacidad" step="0.1" placeholder="k'" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="platos_teoricos" placeholder="pt" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="asimetria" step="0.1" placeholder="as" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="resolucion" step="0.1" placeholder="Rs" class="form-control form-control-sm" required></td>
-                                <td><input type="number" name="precision" step="0.1" placeholder="RSD" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="señal_ruido" placeholder="S/N" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="relacion_pico_valle" placeholder="P/V" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="numero_secuencia" placeholder="#" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="observaciones" placeholder="OBSERVACIONES" class="form-control form-control-sm" required></td>
-                                <td>
-                                    <select name="cumple_especificaciones" id="cumple-especificaciones" class="form-select" required>
-                                        <option value="SI">SI</option>
-                                        <Option value="NO">NO</Option>
-                                    </select>
-                                </td>
-                                <td><input type="text" name="diligenciado_por" placeholder="firma" class="form-control form-control-sm" required></td>
-                                <td><input type="text" name="revisado_por" placeholder="firma" class="form-control form-control-sm" required></td>
-                                <td colspan="17" style="text-align: right;">
-                                    <button type="submit" class="btn btn-dark">GUARDAR</button>
-                                </td>
-                            </tr>
+            <div class="container-fluid mt-4">
+                <form action="{% url 'guardar_resultados' especificacion.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <th class="celda-centrada" colspan="19">ESTADO VALIDADO</th>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th colspan="2">NOMBRE DE LA METODOLOGIA</th>
+                                    <th class="celda-centrada" colspan="16">{{especificacion.nombre_metodologia}}</th>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">CÓDIGO TECNICA</th>
+                                    <td colspan="7">{{especificacion.codigo_tecnica}}</td>
+                                    <th colspan="2">PRINCIPIO ACTIVO</th>
+                                    <td colspan="7">{{especificacion.principio_activo}}</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">CÓDIGO DE VALIDACIÓN</th>
+                                    <td colspan="7">{{especificacion.codigo_validacion}}</td>
+                                    <th colspan="2">METODO DE CUANTIFICACIÓN</th>
+                                    <td colspan="7">{{especificacion.metodo_cuantificacion}}</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">TIPO DE ANÁLISIS</th>
+                                    <td colspan="7">{{especificacion.tipo_analisis}}</td>
+                                    <th colspan="2">FECHA DE VALIDACIÓN</th>
+                                    <td colspan="7">{{especificacion.fecha_validacion| date:"d M Y"}}</td>
+                                </tr>
+                                <tr>
+                                    <th rowspan="4" class="celda-centrada">FECHA DE ANÁLISIS</th>
+                                    <th rowspan="4" class="celda-centrada">LOTE</th>
+                                    <th rowspan="4" class="celda-centrada">NUMERO DE REGISTRO</th>
+                                    <th rowspan="4" class="celda-centrada">COLUMNA/CODIGO DE COLUMNA</th>
+                                    <th colspan="8" class="celda-centrada">CONDICIONES DEL METODO</th>
+                                    <th rowspan="4" class="celda-centrada">NUMERO DE SECUENCIA</th>
+                                    <th rowspan="4" class="celda-centrada">OBSERVACIONES</th>
+                                    <th rowspan="4" class="celda-centrada">¿CUMPLE LAS ESPECIFICACIONES?</th>
+                                    <th rowspan="4" class="celda-centrada">DILIGENCIADO POR</th>
+                                    <th rowspan="4" class="celda-centrada">REVISADO POR</th>
+                                    <th rowspan="4" class="celda-centrada">ENVIO DE INFORMACIÓN</th>
+                                </tr>
+                                <tr>
+                                    <td class="celda-centrada">TIEMPO DE RETENCIÓN</td>
+                                    <td class="celda-centrada">FACTOR DE CAPACIDAD</td>
+                                    <td class="celda-centrada">PLATOS TEORICOS</td>
+                                    <td class="celda-centrada">ASIMETRIA</td>
+                                    <td class="celda-centrada">RESOLUCIÓN (Rs)</td>
+                                    <td class="celda-centrada">PRECISIÓN DEL SISTEMA (RSD) STD1</td>
+                                    <td class="celda-centrada">SEÑAL RUIDO</td>
+                                    <td class="celda-centrada">RELACIÓN PICO VALLE</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="8" class="celda-centrada">ESPECIFICACIONES DEL METODO</th>
+                                </tr>
+                                <tr>
+                                    <td class="celda-centrada">{{especificacion.tiempo_de_retencion}}</td>
+                                    <td class="celda-centrada">{{especificacion.factor_de_capacidad}}</td>
+                                    <td class="celda-centrada">{{especificacion.platos_teoricos}}</td>
+                                    <td class="celda-centrada">{{especificacion.asimetria}}</td>
+                                    <td class="celda-centrada">{{especificacion.resolucion}}</td>
+                                    <td class="celda-centrada">{{especificacion.precision_del_sistema}}</td>
+                                    <td class="celda-centrada">{{especificacion.señal_ruido}}</td>
+                                    <td class="celda-centrada">{{especificacion.relacion_pico_valle}}</td>
+                                </tr>
+                                <tr>
+                                    <td><input type="date" name="fecha_analisis" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="lote" placeholder="lote" class="form-control" style="min-width: 150px;" required></td>
+                                    <td><input type="text" name="numero_registro" placeholder="nr" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="columna_codigo" placeholder="descripción/cod" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="tiempo_retencion" step="0.1" placeholder="TR" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="factor_capacidad" step="0.1" placeholder="k'" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="platos_teoricos" placeholder="pt" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="asimetria" step="0.1" placeholder="as" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="resolucion" step="0.1" placeholder="Rs" class="form-control form-control-sm" required></td>
+                                    <td><input type="number" name="precision" step="0.1" placeholder="RSD" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="señal_ruido" placeholder="S/N" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="relacion_pico_valle" placeholder="P/V" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="numero_secuencia" placeholder="#" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="observaciones" placeholder="OBSERVACIONES" class="form-control form-control-sm" required></td>
+                                    <td>
+                                        <select name="cumple_especificaciones" id="cumple-especificaciones" class="form-select" required>
+                                            <option value="SI">SI</option>
+                                            <Option value="NO">NO</Option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" name="diligenciado_por" placeholder="firma" class="form-control form-control-sm" required></td>
+                                    <td><input type="text" name="revisado_por" placeholder="firma" class="form-control form-control-sm" required></td>
+                                    <td colspan="17" style="text-align: right;">
+                                        <button type="submit" class="btn btn-dark">GUARDAR</button>
+                                    </td>
+                                </tr>
 
-                            </tr>
-                        </tbody>                        
-                    </table>
-                </div>     
-            </form>
-        </div>
+                                </tr>
+                            </tbody>                        
+                        </table>
+                    </div>     
+                </form>
+            </div>
+        </div> 
+        <!--scripts particulas-->
+        <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                particlesJS('particles-js', {
+                    "particles": {
+                        "number": {
+                            "value": 100,
+                            "density": {
+                                "enable": true,
+                                "value_area": 800
+                            }
+                        },
+                        "color": {
+                            "value": "#000000"
+                        },
+                        "shape": {
+                            "type": "circle",
+                            "stroke": {
+                                "width": 0,
+                                "color": "#000000"
+                            },
+                            "polygon": {
+                                "nb_sides": 5
+                            }
+                        },
+                        "opacity": {
+                            "value": 0.8,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 1,
+                                "opacity_min": 0.4,
+                                "sync": false
+                            }
+                        },
+                        "size": {
+                            "value": 5,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 1,
+                                "size_min": 1,
+                                "sync": false
+                            }
+                        },
+                        "line_linked": {
+                            "enable": true,
+                            "distance": 150,
+                            "color": "#000000",
+                            "opacity": 0.6,
+                            "width": 1.5
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 2,
+                            "direction": "none",
+                            "random": true,
+                            "straight": false,
+                            "out_mode": "out",
+                            "bounce": false,
+                            "attract": {
+                                "enable": true,
+                                "rotateX": 600,
+                                "rotateY": 1200
+                            }
+                        }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": {
+                            "onhover": {
+                                "enable": true,
+                                "mode": "repulse"
+                            },
+                            "onclick": {
+                                "enable": true,
+                                "mode": "push"
+                            },
+                            "resize": true
+                        },
+                        "modes": {
+                            "grab": {
+                                "distance": 400,
+                                "line_linked": {
+                                    "opacity": 1
+                                }
+                            },
+                            "bubble": {
+                                "distance": 400,
+                                "size": 40,
+                                "duration": 2,
+                                "opacity": 8,
+                                "speed": 3
+                            },
+                            "repulse": {
+                                "distance": 100,
+                                "duration": 0.4
+                            },
+                            "push": {
+                                "particles_nb": 4
+                            },
+                            "remove": {
+                                "particles_nb": 2
+                            }
+                        }
+                    },
+                    "retina_detect": true
+                });
+            });
+        </script>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>   
     </body>
 </html>
