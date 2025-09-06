@@ -17,7 +17,9 @@ urlpatterns = [
 
     path('acceso/', include('django.contrib.auth.urls')),#4
 
-    path('acceso/registro/', views.registro, name='registro')
+    path('acceso/registro/', views.registro, name='registro'),
+
+    path('descargar_excel/<int:id>/', views.descargar_excel, name='descargar_excel')
 ]
 
 #1. el <int:id> es un marcador ue captura el numero del producto y se lo pasa a la función.
