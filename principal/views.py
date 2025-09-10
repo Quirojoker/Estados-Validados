@@ -983,6 +983,11 @@ def descargar_word(request, id):
                  celda_especificacion_merge_p = tabla_p.cell(0, 1)
                  celda_combinada_p = celda_especificacion_p.merge(celda_especificacion_merge_p)
 
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_p.text = f"Especificación: {especificacion.precision_del_sistema}"
+                 celda_combinada_p.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_p.paragraphs[0].runs[0].font.bold = True
+
                  # Asignar los encabezados de la tabla
                  hdr_cells_p = tabla_p.rows[1].cells
                  hdr_cells_p[0].text = 'Lote'
@@ -1009,11 +1014,167 @@ def descargar_word(request, id):
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_p, width=documento.sections[0].page_width * 0.7)
 
-
-
-
+    #PREPARAR DATOS Y CREAR GRAFICA (SEÑAL RUIDO)
+    if 'señal_ruido' in df.columns and especificacion.señal_ruido and especificacion.señal_ruido.upper() !='N/A':
          
+         documento.add_paragraph('')
+         
+         #Agregar un parrafo de introducción
+         documento.add_paragraph(f'Análisis de la tendencia de Señal Ruido para el producto {especificacion.nombre_metodologia}')
+         parrafo = documento.paragraphs[-1]
+         parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
+         #Preparar los datos para la gráfica de tendencia.
+         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+         #Crear la gráfica de señal ruido.
+         fig_sr, ax_sr = plt.subplots(figsize=(8, 7))
+         ax_sr.plot(df['fecha_analisis'], df['señal_ruido'], marker='o', linestyle='-', label='Señal Ruido')
+
+         if '>=' in especificacion.señal_ruido:
+            minimo_especificacion_sr = float(especificacion.señal_ruido.replace('>=', '').strip())
+            ax_sr.axhline(y=minimo_especificacion_sr, color='red', linestyle='--', label='Mayor igual')
+
+            ax_sr.set_title(f'Analisis de Señal Ruido {especificacion.nombre_metodologia}')
+            ax_sr.set_xlabel('Fecha de Análisis')
+            ax_sr.set_ylabel('Señal Ruido')
+            ax_sr.grid(True)
+            ax_sr.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+            plt.subplots_adjust(bottom=0.25)
+
+            #Guardar la gráfica en memoria como una imagen temporal
+            buffer_sr = io.BytesIO()
+            plt.savefig(buffer_sr, format='png')
+            buffer_sr.seek(0)
+            plt.close()
+
+            if not df.empty:
+                 #Agregar tabla de resultados (señal ruido)
+                 documento.add_heading('Tabla 7. señal ruido', level=1)
+                 titulo_sr = documento.paragraphs[-1]
+                 titulo_sr.alignment = 1
+                 titulo_sr.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_sr = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_sr.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_sr= tabla_sr.cell(0, 0)
+                 celda_especificacion_merge_sr = tabla_sr.cell(0, 1)
+                 celda_combinada_sr = celda_especificacion_sr.merge(celda_especificacion_merge_sr)
+
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_sr.text = f"Especificación: {especificacion.señal_ruido}"
+                 celda_combinada_sr.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_sr.paragraphs[0].runs[0].font.bold = True
+
+                 # Asignar los encabezados de la tabla
+                 hdr_cells_sr = tabla_sr.rows[1].cells
+                 hdr_cells_sr[0].text = 'Lote'
+                 hdr_cells_sr[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_sr[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_sr[1].text = 'Señal Ruido'
+                 hdr_cells_sr[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_sr[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_sr = tabla_sr.rows[i + 2].cells
+                    row_cells_sr[0].text = str(fila['lote'])
+                    row_cells_sr[1].text = str(fila['señal_ruido'])
+                    row_cells_sr[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph(''*2)
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 7. Señal Ruido {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_sr, width=documento.sections[0].page_width * 0.7)
+
+    
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Relación pico valle)
+    if 'relacion_pico_valle' in df.columns and especificacion.relacion_pico_valle and especificacion.relacion_pico_valle.upper() !='N/A':
+                  
+         #Agregar un parrafo de introducción
+         documento.add_paragraph(f'Análisis de la tendencia de Relación Pico Valle para el producto {especificacion.nombre_metodologia}')
+         parrafo = documento.paragraphs[-1]
+         parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+         #Preparar los datos para la gráfica de tendencia.
+         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+         #Crear la gráfica de señal ruido.
+         fig_pv, ax_pv = plt.subplots(figsize=(8, 7))
+         ax_pv.plot(df['fecha_analisis'], df['relacion_pico_valle'], marker='o', linestyle='-', label='Relación Pico Valle')
+
+         if '>=' in especificacion.relacion_pico_valle:
+              minimo_especificacion_pv = float(especificacion.relacion_pico_valle.replace('>=', '').strip())
+              ax_pv.axhline(y=minimo_especificacion_pv, color='red', linestyle='--', label='Mayor igual')
+
+              ax_pv.set_title(f'Analisis de Relación Pico Valle {especificacion.nombre_metodologia}')
+              ax_pv.set_xlabel('Fecha de Análisis')
+              ax_pv.set_ylabel('Relación Pico Valle')
+              ax_pv.grid(True)
+              ax_pv.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+              plt.subplots_adjust(bottom=0.25)
+
+              #Guardar la gráfica en memoria como una imagen temporal
+              buffer_pv = io.BytesIO()
+              plt.savefig(buffer_pv, format='png')
+              buffer_pv.seek(0)
+              plt.close()
+
+              if not df.empty:
+                 #Agregar tabla de resultados (relación pico valle)
+                 documento.add_heading('Tabla 8. Relación Pico Valle', level=1)
+                 titulo_pv = documento.paragraphs[-1]
+                 titulo_pv.alignment = 1
+                 titulo_pv.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_pv = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_pv.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_pv= tabla_pv.cell(0, 0)
+                 celda_especificacion_merge_pv = tabla_pv.cell(0, 1)
+                 celda_combinada_pv = celda_especificacion_pv.merge(celda_especificacion_merge_pv)
+
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_pv.text = f"Especificación: {especificacion.relacion_pico_valle}"
+                 celda_combinada_pv.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_pv.paragraphs[0].runs[0].font.bold = True
+
+                 # Asignar los encabezados de la tabla
+                 hdr_cells_pv = tabla_pv.rows[1].cells
+                 hdr_cells_pv[0].text = 'Lote'
+                 hdr_cells_pv[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_pv[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_pv[1].text = 'Relación Pico Valle'
+                 hdr_cells_pv[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_pv[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_pv = tabla_pv.rows[i + 2].cells
+                    row_cells_pv[0].text = str(fila['lote'])
+                    row_cells_pv[1].text = str(fila['relacion_pico_valle'])
+                    row_cells_pv[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph('')
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 8. Relacion Pico Valle {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_pv, width=documento.sections[0].page_width * 0.7)
 
     #Guardar el documento en un buffer para la descarga
     doc_buffer = io.BytesIO()
