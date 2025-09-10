@@ -19,7 +19,9 @@ urlpatterns = [
 
     path('acceso/registro/', views.registro, name='registro'),
 
-    path('descargar_excel/<int:id>/', views.descargar_excel, name='descargar_excel')
+    path('descargar_excel/<int:id>/', views.descargar_excel, name='descargar_excel'),
+
+    path('descargar_word/<int:id>/', views.descargar_word, name='descargar_word')
 ]
 
 #1. el <int:id> es un marcador ue captura el numero del producto y se lo pasa a la función.

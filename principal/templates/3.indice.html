@@ -54,8 +54,7 @@
                     <ul class="list-group"> 
                         {% for especificacion in especificaciones %}
                             <li class="list-group-item">
-                                <a href="{% url 'detalle_producto' especificacion.id %}" class="btn btn-dark">{{ especificacion.nombre_metodologia }} -
-                                {{ especificacion.codigo_tecnica}} - {{especificacion.tipo_analisis}} </a>
+                                <a href="{% url 'detalle_producto' especificacion.id %}" class="btn btn-dark">{{ especificacion.codigo_tecnica}} - {{ especificacion.nombre_metodologia }} - {{especificacion.tipo_analisis}} </a>
                                 |
                                 <a href="{% url 'lista_resultados_producto' id=especificacion.id %}" class="btn btn-secondary btn-sm">Ver resultados</a>                          
                             </li>

@@ -11,9 +11,16 @@ from django.contrib.auth.forms import UserChangeForm#39
 from .forms import RegistroForm#40
 from django.contrib.auth.decorators import login_required#42
 import pandas as pd#43
+import io #44
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.utils import get_column_letter
+from matplotlib import use
+use('Agg')
+from docx import Document #45
+from matplotlib import pyplot as plt #46
+from docx.shared import RGBColor #47
+from docx.enum.text import WD_ALIGN_PARAGRAPH #48
 
 
 #def tabla_resultados(request):#3
@@ -239,6 +246,9 @@ def registro(request):
 
 #42. importamos el login required
 
+
+
+#función para desacargar datos de excel.
 @login_required
 def descargar_excel(request, id):
     # 1. Obtener los datos del producto
@@ -261,7 +271,6 @@ def descargar_excel(request, id):
     header_fill = PatternFill(start_color="D3D3D3", end_color="D3D3D3", fill_type="solid")
     blue_fill = PatternFill(start_color="4682B4", end_color="4682B4", fill_type="solid")
     light_blue_fill = PatternFill(start_color="ADD8E6", end_color="ADD8E6", fill_type="solid")
-    red_fill = PatternFill(start_color="FFD700", end_color="FFD700", fill_type="solid")
     yellow_fill=PatternFill(start_color="FFD700", end_color="FFD700", fill_type="solid")
     
     # 4. Construir y estilizar el encabezado (la información del producto)
@@ -282,8 +291,6 @@ def descargar_excel(request, id):
     ws['C2'] = especificacion.nombre_metodologia
     ws['C2'].fill = light_blue_fill
 
-    
-    
     # Fila 3
     ws.merge_cells(start_row=3, start_column=1, end_row=3, end_column=2)
     ws['A3'] = "CÓDIGO TECNICA"
@@ -333,7 +340,7 @@ def descargar_excel(request, id):
         ws['K5'] = especificacion.fecha_validacion.strftime("%d %b %Y")
         ws['K5'].fill = light_blue_fill
 
-    # Fila 6 y 7 (encabezados de la tabla de resultados)
+    # Fila 6 y 9 (encabezados de la tabla de resultados)
     ws.merge_cells(start_row=6, start_column=1, end_row=9, end_column=1)
     ws['A6'] = "FECHA DE ANÁLISIS"
     ws['A6'].alignment = Alignment(horizontal='center', vertical='center')
@@ -468,21 +475,567 @@ def descargar_excel(request, id):
     
     # 6. Preparar la respuesta HTTP
     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-    response['Content-Disposition'] = 'attachment; filename="informe_analisis.xlsx"'
+    response['Content-Disposition'] = (f'attachment; filename="{especificacion.codigo_tecnica}_{especificacion.nombre_metodologia}_{especificacion.tipo_analisis}.xlsx"')
     
     # Guardar el libro de trabajo en la respuesta
     wb.save(response)
     
     return response
 
-#43. importamos la libreria panda.
+#43. importamos la libreria de pandas.
 
-#44. obtener el objeto de la especificación.
+#44. se importa el modulo io sirve como portapapeles.
 
-#45. obtener los resultados relacionados con esa especificación.
 
-#46. crear un data frame de pandas a partir de los datos de Django.
 
-#47. crear un archivo de excel en memoria.
 
-#48. guardar el dataframe en el archivo de excel.
+
+
+#DOCUMENTO WORD.
+def descargar_word(request, id):
+    #Obtener los datos del producto
+    especificacion = get_object_or_404(Especificaciones, pk=id)
+    
+    #Obtener los datos de la base de datos y convertirlos a un DataFrame
+    resultados = ResultadosUsuarios.objects.filter(especificacion=especificacion).order_by('fecha_analisis')
+    df = pd.DataFrame(list(resultados.values()))
+
+     #crear el documento de Word
+    documento = Document()
+    documento.add_heading(f'Informe de Estado validado para el producto {especificacion.nombre_metodologia} con codigo de validación {especificacion.codigo_validacion}',1)
+    titulo = documento.paragraphs[-1]
+    titulo.alignment = 1
+    titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+    documento.add_paragraph(''*2)
+
+    # PREPARAR DATOS Y CREAR LA GRÁFICA (Tiempo de retención)
+    
+    if especificacion.tiempo_de_retencion and especificacion.tiempo_de_retencion.upper() !='N/A':
+        #Agregar un parrafo de introducción
+        documento.add_paragraph(f'Análisis de la tendencia del Tiempo de Retención para el producto {especificacion.nombre_metodologia}')
+        parrafo = documento.paragraphs[-1]
+        parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+        #Preparar los datos para la gráfica de tendencia.
+        df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+    
+        #Crear la gráfica de tiempo de retención.
+        fig_tr, ax_tr = plt.subplots(figsize=(8, 5))
+        ax_tr.plot(df['fecha_analisis'], df['tiempo_retencion'], marker='o', linestyle='-', label='Tiempo de Retención')
+        
+        #Agregar las líneas de especificación
+        #Dividir el string de rango y convertir a flotante
+        try:
+            rango = especificacion.tiempo_de_retencion.split('-')
+            minimo_especificacion = float(rango[0].strip())
+            maximo_especificacion = float(rango[1].strip())
+
+            ax_tr.axhline(y=minimo_especificacion, color='red', linestyle='--', label='Minimo de Especificación')
+            ax_tr.axhline(y=maximo_especificacion, color='red', linestyle='--', label='Máximo de Especificación')
+        except (IndexError, ValueError):
+            #Manejar el error si el formato del rango no es el esperado
+            print("Error: El formato del rango de especificación no es válido (ej. '1.0 - 3.0').")
+
+        ax_tr.set_title(f'Analisis de Tiempo de Retención {especificacion.nombre_metodologia}')
+        ax_tr.set_xlabel('Fecha de Análisis')
+        ax_tr.set_ylabel('Tiempo de Retención')
+        ax_tr.grid(True)
+        ax_tr.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+        plt.subplots_adjust(bottom=0.25)
+        
+        #Guardar la gráfica en memoria como una imagen temporal
+        buffer_tr = io.BytesIO()
+        plt.savefig(buffer_tr, format='png')
+        buffer_tr.seek(0)
+        plt.close()
+
+        if not df.empty:
+             
+            #Agregar tabla de resultados. tiempo de retención
+            documento.add_heading('Tabla 1. Tiempo de Retención', level=1)
+            titulo = documento.paragraphs[-1]
+            titulo.alignment = 1
+            titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+            #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+            tabla = documento.add_table(rows=df.shape[0] + 2, cols=2)
+            tabla.style = 'Table Grid'
+    
+            #Combinar las celdas de la primera fila para la especificación
+            celda_especificacion = tabla.cell(0, 0)
+            celda_especificacion_merge = tabla.cell(0, 1)
+            celda_combinada = celda_especificacion.merge(celda_especificacion_merge)
+    
+    
+            #Asignar el texto a la celda combinada
+            celda_combinada.text = f"Especificación: {especificacion.tiempo_de_retencion} min"
+            celda_combinada.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            celda_combinada.paragraphs[0].runs[0].font.bold = True
+    
+
+            #Asignar los encabezados de la tabla
+            hdr_cells = tabla.rows[1].cells
+            hdr_cells[0].text = 'Lote'
+            hdr_cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            hdr_cells[0].paragraphs[0].runs[0].font.bold = True
+            hdr_cells[1].text = 'Tiempo de Retención'
+            hdr_cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            hdr_cells[1].paragraphs[0].runs[0].font.bold = True
+    
+            #Llenar la tabla con los datos del DataFrame
+            for i, fila in df.iterrows():
+                row_cells = tabla.rows[i + 2].cells
+                row_cells[0].text = str(fila['lote'])
+                row_cells[1].text = str(fila['tiempo_retencion'])
+                row_cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+            #agregar un espacio en blanco.
+            documento.add_paragraph(''*2)
+
+            #insertar la grafica.
+            documento.add_heading(f'Grafica 1. Tiempo de Retención {especificacion.nombre_metodologia}')
+            titulo = documento.paragraphs[-1]
+            titulo.alignment = 1
+            titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+            documento.add_picture(buffer_tr, width=documento.sections[0].page_width * 0.7)
+
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Factor de Capacidad).
+    if 'factor_capacidad' in df.columns and especificacion.factor_de_capacidad and especificacion.factor_de_capacidad.upper() !='N/A':
+
+        #Agregar un parrafo de introducción
+        documento.add_paragraph(f'Análisis de la tendencia del Factor de capacidad para el producto {especificacion.nombre_metodologia}')
+        parrafo = documento.paragraphs[-1]
+        parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+        #Preparar los datos para la gráfica de tendencia.
+        df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+        #Crear la gráfica de factor de capacidad.
+        fig_fc, ax_fc = plt.subplots(figsize=(8, 7))
+        ax_fc.plot(df['fecha_analisis'], df['factor_capacidad'], marker='o', linestyle='-', label='Factor de Capacidad')
+
+        if '>=' in especificacion.factor_de_capacidad:
+             minimo_especificacion_fc = float(especificacion.factor_de_capacidad.replace('>=', '').strip())
+             ax_fc.axhline(y=minimo_especificacion_fc, color='red', linestyle='--', label='mayor igual a 2.0')
+
+             ax_fc.set_title(f'Analisis de Factor de Capacidad {especificacion.nombre_metodologia}')
+             ax_fc.set_xlabel('Fecha de Análisis')
+             ax_fc.set_ylabel('Factor de capacidad')
+             ax_fc.grid(True)
+             ax_fc.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+             plt.subplots_adjust(bottom=0.25)
+
+             #Guardar la gráfica en memoria como una imagen temporal
+             buffer_fc = io.BytesIO()
+             plt.savefig(buffer_fc, format='png')
+             buffer_fc.seek(0)
+             plt.close()
+
+             if not df.empty:
+                    #Agregar tabla de resultados (Factor de capacidad)
+                    documento.add_heading('Tabla 2. Factor de Capacidad', level=1)
+                    titulo_fc = documento.paragraphs[-1]
+                    titulo_fc.alignment = 1
+                    titulo_fc.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                    #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                    tabla_fc = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                    tabla_fc.style = 'Table Grid'
+
+                    #Combinar las celdas de la primera fila para la especificación
+                    celda_especificacion_fc= tabla_fc.cell(0, 0)
+                    celda_especificacion_merge_fc = tabla_fc.cell(0, 1)
+                    celda_combinada_fc = celda_especificacion_fc.merge(celda_especificacion_merge_fc)
+
+                    # Asignar el texto a la celda combinada
+                    celda_combinada_fc.text = f"Especificación: {especificacion.factor_de_capacidad}"
+                    celda_combinada_fc.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    celda_combinada_fc.paragraphs[0].runs[0].font.bold = True
+                    
+                    # Asignar los encabezados de la tabla
+                    hdr_cells_fc = tabla_fc.rows[1].cells
+                    hdr_cells_fc[0].text = 'Lote'
+                    hdr_cells_fc[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    hdr_cells_fc[0].paragraphs[0].runs[0].font.bold = True
+                    hdr_cells_fc[1].text = 'Factor de Capacidad'
+                    hdr_cells_fc[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    hdr_cells_fc[1].paragraphs[0].runs[0].font.bold = True
+
+                    # Llenar la tabla con los datos del DataFrame
+                    for i, fila in df.iterrows():
+                        row_cells_fc = tabla_fc.rows[i + 2].cells
+                        row_cells_fc[0].text = str(fila['lote'])
+                        row_cells_fc[1].text = str(fila['factor_capacidad'])
+                        row_cells_fc[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                    #agregar un espacio en blanco.
+                    documento.add_paragraph(''*2)
+
+                    #insertar la grafica.
+                    documento.add_heading(f'Grafica 2. Factor de Capacidad {especificacion.nombre_metodologia}')
+                    titulo = documento.paragraphs[-1]
+                    titulo.alignment = 1
+                    titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                    documento.add_picture(buffer_fc, width=documento.sections[0].page_width * 0.7)
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Platos teoricos).
+    if 'platos_teoricos' in df.columns and especificacion.platos_teoricos and especificacion.platos_teoricos.upper() !='N/A':
+
+        #Agregar un parrafo de introducción
+        documento.add_paragraph(f'Análisis de la tendencia de Platos Teoricos para el producto {especificacion.nombre_metodologia}')
+        parrafo = documento.paragraphs[-1]
+        parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+        #Preparar los datos para la gráfica de tendencia.
+        df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+        #Crear la gráfica de platos teoricos.
+        fig_pt, ax_pt = plt.subplots(figsize=(8, 7))
+        ax_pt.plot(df['fecha_analisis'], df['platos_teoricos'], marker='o', linestyle='-', label='Platos Teoricos')
+
+        if '>=' in especificacion.platos_teoricos:
+            minimo_especificacion_pt = int(especificacion.platos_teoricos.replace('>=', '').strip())
+            ax_pt.axhline(y=minimo_especificacion_pt, color='red', linestyle='--', label='mayor igual a 2.0')
+
+            ax_pt.set_title(f'Analisis de Platos Teoricos {especificacion.nombre_metodologia}')
+            ax_pt.set_xlabel('Fecha de Análisis')
+            ax_pt.set_ylabel('Platos teoricos')
+            ax_pt.grid(True)
+            ax_pt.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+            plt.subplots_adjust(bottom=0.25)
+
+            #Guardar la gráfica en memoria como una imagen temporal
+            buffer_pt = io.BytesIO()
+            plt.savefig(buffer_pt, format='png')
+            buffer_pt.seek(0)
+            plt.close()
+
+            if not df.empty:
+                 #Agregar tabla de resultados (Platos Teoricos)
+                 documento.add_heading('Tabla 3. Platos Teoricos', level=1)
+                 titulo_pt = documento.paragraphs[-1]
+                 titulo_pt.alignment = 1
+                 titulo_pt.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_pt = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_pt.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_pt= tabla_pt.cell(0, 0)
+                 celda_especificacion_merge_pt = tabla_pt.cell(0, 1)
+                 celda_combinada_pt = celda_especificacion_pt.merge(celda_especificacion_merge_pt)
+
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_pt.text = f"Especificación: {especificacion.platos_teoricos}"
+                 celda_combinada_pt.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_pt.paragraphs[0].runs[0].font.bold = True
+
+                 # Asignar los encabezados de la tabla
+                 hdr_cells_pt = tabla_pt.rows[1].cells
+                 hdr_cells_pt[0].text = 'Lote'
+                 hdr_cells_pt[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_pt[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_pt[1].text = 'Platos Teoricos'
+                 hdr_cells_pt[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_pt[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_pt = tabla_pt.rows[i + 2].cells
+                    row_cells_pt[0].text = str(fila['lote'])
+                    row_cells_pt[1].text = str(fila['platos_teoricos'])
+                    row_cells_pt[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph(''*2)
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 3. Platos Teoricos {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_pt, width=documento.sections[0].page_width * 0.7)
+
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Asimetria)
+    if 'asimetria' in df.columns and especificacion.asimetria and especificacion.asimetria.upper() !='N/A':
+
+        documento.add_paragraph('')
+
+        #Agregar un parrafo de introducción
+        documento.add_paragraph(f'Análisis de la tendencia de Asimetria para el producto {especificacion.nombre_metodologia}')
+        parrafo = documento.paragraphs[-1]
+        parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+        #Preparar los datos para la gráfica de tendencia.
+        df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+        #Crear la gráfica de asimetria.
+        fig_as, ax_as = plt.subplots(figsize=(8, 7))
+        ax_as.plot(df['fecha_analisis'], df['asimetria'], marker='o', linestyle='-', label='Asimetria')
+
+        #Agregar las líneas de especificación
+        #Dividir el string de rango y convertir a flotante
+        try:
+            rango = especificacion.asimetria.split('-')
+            minimo_especificacion = float(rango[0].strip())
+            maximo_especificacion = float(rango[1].strip())
+
+            ax_as.axhline(y=minimo_especificacion, color='red', linestyle='--', label='Minimo de Especificación')
+            ax_as.axhline(y=maximo_especificacion, color='red', linestyle='--', label='Máximo de Especificación')
+        except (IndexError, ValueError):
+            #Manejar el error si el formato del rango no es el esperado
+            print("Error: El formato del rango de especificación no es válido (ej. '0.8 - 2.0').")
+
+        ax_as.set_title(f'Analisis de Asimetria {especificacion.nombre_metodologia}')
+        ax_as.set_xlabel('Fecha de Análisis')
+        ax_as.set_ylabel('Asimetria')
+        ax_as.grid(True)
+        ax_as.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+        plt.subplots_adjust(bottom=0.25)
+
+        #Guardar la gráfica en memoria como una imagen temporal
+        buffer_as = io.BytesIO()
+        plt.savefig(buffer_as, format='png')
+        buffer_as.seek(0)
+        plt.close()
+
+        if not df.empty:
+                 #Agregar tabla de resultados (Asimetria)
+                 documento.add_heading('Tabla 4. Asimetria', level=1)
+                 titulo_as = documento.paragraphs[-1]
+                 titulo_as.alignment = 1
+                 titulo_as.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_as = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_as.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_as= tabla_as.cell(0, 0)
+                 celda_especificacion_merge_as = tabla_as.cell(0, 1)
+                 celda_combinada_as = celda_especificacion_as.merge(celda_especificacion_merge_as)
+
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_as.text = f"Especificación: {especificacion.platos_teoricos}"
+                 celda_combinada_as.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_as.paragraphs[0].runs[0].font.bold = True
+
+                 # Asignar los encabezados de la tabla
+                 hdr_cells_as = tabla_as.rows[1].cells
+                 hdr_cells_as[0].text = 'Lote'
+                 hdr_cells_as[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_as[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_as[1].text = 'Asimetria'
+                 hdr_cells_as[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_as[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_as = tabla_as.rows[i + 2].cells
+                    row_cells_as[0].text = str(fila['lote'])
+                    row_cells_as[1].text = str(fila['asimetria'])
+                    row_cells_as[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph(''*2)
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 4. Asimetria {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_as, width=documento.sections[0].page_width * 0.7)
+
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Resolución).
+    if 'resolucion' in df.columns and especificacion.resolucion and especificacion.resolucion.upper() !='N/A':
+
+        documento.add_paragraph('')
+         
+        #Agregar un parrafo de introducción
+        documento.add_paragraph(f'Análisis de la tendencia de Resolución para el producto {especificacion.nombre_metodologia}')
+        parrafo = documento.paragraphs[-1]
+        parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+        #Preparar los datos para la gráfica de tendencia.
+        df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+        #Crear la gráfica de resolucion.
+        fig_rs, ax_rs = plt.subplots(figsize=(8, 7))
+        ax_rs.plot(df['fecha_analisis'], df['resolucion'], marker='o', linestyle='-', label='Resolución')
+
+        if '>=' in especificacion.resolucion:
+            minimo_especificacion_rs = float(especificacion.resolucion.replace('>=', '').strip())
+            ax_rs.axhline(y=minimo_especificacion_rs, color='red', linestyle='--', label='mayor igual a 2.0')
+
+            ax_rs.set_title(f'Analisis de Resolución {especificacion.nombre_metodologia}')
+            ax_rs.set_xlabel('Fecha de Análisis')
+            ax_rs.set_ylabel('Resolución')
+            ax_rs.grid(True)
+            ax_rs.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+            plt.subplots_adjust(bottom=0.25)
+
+            #Guardar la gráfica en memoria como una imagen temporal
+            buffer_rs = io.BytesIO()
+            plt.savefig(buffer_rs, format='png')
+            buffer_rs.seek(0)
+            plt.close()
+
+            if not df.empty:
+                 #Agregar tabla de resultados (Resolución)
+                 documento.add_heading('Tabla 5. Resolución', level=1)
+                 titulo_rs = documento.paragraphs[-1]
+                 titulo_rs.alignment = 1
+                 titulo_rs.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_rs = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_rs.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_rs= tabla_rs.cell(0, 0)
+                 celda_especificacion_merge_rs = tabla_rs.cell(0, 1)
+                 celda_combinada_rs = celda_especificacion_rs.merge(celda_especificacion_merge_rs)
+
+                 # Asignar el texto a la celda combinada
+                 celda_combinada_rs.text = f"Especificación: {especificacion.resolucion}"
+                 celda_combinada_rs.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 celda_combinada_rs.paragraphs[0].runs[0].font.bold = True
+
+                # Asignar los encabezados de la tabla
+                 hdr_cells_rs = tabla_rs.rows[1].cells
+                 hdr_cells_rs[0].text = 'Lote'
+                 hdr_cells_rs[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_rs[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_rs[1].text = 'Resolución'
+                 hdr_cells_rs[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_rs[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_rs = tabla_rs.rows[i + 2].cells
+                    row_cells_rs[0].text = str(fila['lote'])
+                    row_cells_rs[1].text = str(fila['resolucion'])
+                    row_cells_rs[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph(''*2)
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 5. Resolución {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_rs, width=documento.sections[0].page_width * 0.7)
+
+
+    #PREPARAR DATOS Y CREAR GRAFICA (Precisión del sistema (RSD) STD 1)
+    if 'precision' in df.columns and especificacion.precision_del_sistema and especificacion.precision_del_sistema.upper() !='N/A':
+         
+         documento.add_paragraph('')
+         
+         #Agregar un parrafo de introducción
+         documento.add_paragraph(f'Análisis de la tendencia de precisión del sistema (RSD) para el producto {especificacion.nombre_metodologia}')
+         parrafo = documento.paragraphs[-1]
+         parrafo.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+         #Preparar los datos para la gráfica de tendencia.
+         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
+
+         #Crear la gráfica de precisisón del sistema.
+         fig_p, ax_p = plt.subplots(figsize=(8, 7))
+         ax_p.plot(df['fecha_analisis'], df['precision'], marker='o', linestyle='-', label='Precisión del sistema (RSD) STD 1')
+
+         if '=<' in especificacion.precision_del_sistema:
+            maximo_especificacion_p = float(especificacion.precision_del_sistema.replace('=<', '').strip())
+            ax_p.axhline(y=maximo_especificacion_p, color='red', linestyle='--', label='menor igual a 2.0')
+
+            ax_p.set_title(f'Analisis de Precisión del Sistema {especificacion.nombre_metodologia}')
+            ax_p.set_xlabel('Fecha de Análisis')
+            ax_p.set_ylabel('Precisión del Sistema')
+            ax_p.grid(True)
+            ax_p.legend(loc='upper center',bbox_to_anchor=(0.5, -0.15))  # Muestra la leyenda con las etiquetas
+            plt.subplots_adjust(bottom=0.25)
+
+            #Guardar la gráfica en memoria como una imagen temporal
+            buffer_p = io.BytesIO()
+            plt.savefig(buffer_p, format='png')
+            buffer_p.seek(0)
+            plt.close()
+
+            if not df.empty:
+                 #Agregar tabla de resultados (Precisión del sistema)
+                 documento.add_heading('Tabla 6. Precisión del Sistema (RSD)', level=1)
+                 titulo_p = documento.paragraphs[-1]
+                 titulo_p.alignment = 1
+                 titulo_p.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+                 #Crear la tabla con el número de filas del DataFrame + 1 (para los encabezados)
+                 tabla_p = documento.add_table(rows=df.shape[0] + 2, cols=2)
+                 tabla_p.style = 'Table Grid'
+
+                 #Combinar las celdas de la primera fila para la especificación
+                 celda_especificacion_p= tabla_p.cell(0, 0)
+                 celda_especificacion_merge_p = tabla_p.cell(0, 1)
+                 celda_combinada_p = celda_especificacion_p.merge(celda_especificacion_merge_p)
+
+                 # Asignar los encabezados de la tabla
+                 hdr_cells_p = tabla_p.rows[1].cells
+                 hdr_cells_p[0].text = 'Lote'
+                 hdr_cells_p[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_p[0].paragraphs[0].runs[0].font.bold = True
+                 hdr_cells_p[1].text = 'Precisión del Sistema (RSD) STD 1'
+                 hdr_cells_p[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                 hdr_cells_p[1].paragraphs[0].runs[0].font.bold = True
+
+                 # Llenar la tabla con los datos del DataFrame
+                 for i, fila in df.iterrows():
+                    row_cells_p = tabla_p.rows[i + 2].cells
+                    row_cells_p[0].text = str(fila['lote'])
+                    row_cells_p[1].text = str(fila['precision'])
+                    row_cells_p[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                 #agregar un espacio en blanco.
+                 documento.add_paragraph(''*2)
+
+                 #insertar la grafica.
+                 documento.add_heading(f'Grafica 6. Precisión del Sistema (RSD) STD 1 {especificacion.nombre_metodologia}')
+                 titulo = documento.paragraphs[-1]
+                 titulo.alignment = 1
+                 titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                 documento.add_picture(buffer_p, width=documento.sections[0].page_width * 0.7)
+
+
+
+
+         
+
+
+    #Guardar el documento en un buffer para la descarga
+    doc_buffer = io.BytesIO()
+    documento.save(doc_buffer)
+    doc_buffer.seek(0)
+
+    # PREPARAR LA RESPUESTA PARA LA DESCARGA
+    
+    #Preparar una respuesta HTTP vacía por ahora
+    response = HttpResponse(doc_buffer.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    
+
+    response['Content-Disposition'] = f'attachment; filename="{especificacion.codigo_tecnica}_{especificacion.nombre_metodologia}_{especificacion.tipo_analisis}.docx"'
+    
+    #Devolver el archivo Word para su descarga
+    return response
+
+
+#45. importamos las bibliotecas para word.
+
+#46. importamos las bibliotecas para graficas.
+
+#47. importamos el estilo de word para color de texto.
+
+#48. importamos el estilo de centrar texto
