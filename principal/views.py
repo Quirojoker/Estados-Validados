@@ -950,8 +950,8 @@ def descargar_word(request, id):
          fig_p, ax_p = plt.subplots(figsize=(8, 7))
          ax_p.plot(df['fecha_analisis'], df['precision'], marker='o', linestyle='-', label='Precisión del sistema (RSD) STD 1')
 
-         if '=<' in especificacion.precision_del_sistema:
-            maximo_especificacion_p = float(especificacion.precision_del_sistema.replace('=<', '').strip())
+         if '<=' in especificacion.precision_del_sistema:
+            maximo_especificacion_p = float(especificacion.precision_del_sistema.replace('<=', '').strip())
             ax_p.axhline(y=maximo_especificacion_p, color='red', linestyle='--', label='menor igual a 2.0')
 
             ax_p.set_title(f'Analisis de Precisión del Sistema {especificacion.nombre_metodologia}')
