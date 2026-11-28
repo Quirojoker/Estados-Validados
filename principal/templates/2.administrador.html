@@ -1,250 +1,183 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <title>Admin QuiroLab</title>
+
+        <!-- Favicon-->
+        <link rel="icon" type="image/png" href="{% static 'imagenes/836139.svg' %}">
+
+        <!-- Bootstrap CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- Estilos -->
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-        <title>admin qLAB</title>
+            
     </head>
-        <body>
-            <!--menu-->
-            <div id="particles-js"></div>
-            <div class="content">
-                <nav class="navbar navbar-expand-sm navbar-light">
-                    <div class="container-fluid">        
-                        <a class="navbar-brand" href="{% url 'indice' %}">
-                            <img src="{% static 'imagenes/chemistry-lab-instrument.svg' %}" alt="lab" width="32" height="30">quiroLAB
-                        </a>       
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
-                        <div class="collapse navbar-collapse" id="navbarNav">
-                            <ul class="navbar-nav ms-auto">
-                                <li class="nav-item">
-                                    <a class="nav-link active" aria-current="page" href="{% url 'indice' %}">INICIO</a>
-                                </li>          
-                            </ul>
-                        </div>
+
+    <body>
+        <div id="particles-js"></div>
+
+        <!--menu-->
+        <div class="content">
+            <nav class="navbar navbar-expand-sm navbar-light">
+                <div class="container-fluid">        
+                    <a class="navbar-brand" href="{% url 'indice' %}">
+                        <img src="{% static 'imagenes/chemistry-lab-instrument.svg' %}" alt="lab" width="32" height="30">QuiroLab
+                    </a>       
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon">
+                        </span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="{% url 'indice' %}">
+                                    INICIO
+                                </a>
+                            </li>          
+                        </ul>
                     </div>
-                </nav>
-
-
-                 <!--formulario de especificaciones admin.-->
-                <div class="container mt-5">
-                        <h2 class="mb-4 text-center">Ingreso de Especificaciones</h2>
-                        {% if messages %}
-                            <div class="container mt-3">
-                                {% for message in messages %}
-                                    <div class="alert alert-success" role="alert">
-                                        {{ message }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        <form action="{% url 'administrador' %}" method="post" class="p-4 border rounded shadow-sm">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                <label for="{{ form_admin.nombre_metodologia.id_for_label }}" class="form-label">Nombre de la Metodología:</label>
-                                {{form_admin.nombre_metodologia}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form_admin.codigo_tecnica.id_for_label }}" class="form-label">Código de Técnica:</label>
-                                {{form_admin.codigo_tecnica}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form_admin.codigo_validacion.id_for_label }}" class="form-label">Código de Validación:</label>
-                                {{form_admin.codigo_validacion}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form_admin.tipo_analisis.id_for_label }}" class="form-label">Tipo de Análisis:</label>
-                                {{form_admin.tipo_analisis}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form_admin.principio_activo.id_for_label }}" class="form-label">Principio Activo:</label>
-                                {{form_admin.principio_activo}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form_admin.metodo_cuantificacion.id_for_label}}" class="form-label">Método de Cuantificación:</label>
-                                {{form_admin.metodo_cuantificacion}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.fecha_validacion.id_for_label}}" class="form-label">Fecha de Validación:</label>
-                                {{form_admin.fecha_validacion}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.tiempo_de_retención.id_for_label}}" class="form-label">Tiempo de retención:</label>
-                                {{form_admin.tiempo_de_retencion}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.factor_de_capacidad.id_for_label}}" class="form-label">Factor de capacidad:</label>
-                                {{form_admin.factor_de_capacidad}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.platos_teoricos.id_for_label}}" class="form-label">Platos teoricos:</label>
-                                {{form_admin.platos_teoricos}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.asimetria.id_for_label}}" class="form-label">asimetria:</label>
-                                {{form_admin.asimetria}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.resolucion.id_for_label}}" class="form-label">Resolución:</label>
-                                {{form_admin.resolucion}}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.precision_del_sistema.id_for_label}}" class="form-label">Precisión del sistema (RSD):</label>
-                                {{form_admin.precision_del_sistema}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.señal_ruido.id_for_label}}" class="form-label">Señal ruido:</label>
-                                {{form_admin.señal_ruido}}
-                                
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{form_admin.relacion_pico_valle.id_for_label}}" class="form-label">Relacion pico valle:</label>
-                                {{form_admin.relacion_pico_valle}}
-                                
-                            </div>
-
-                            <button type="submit" class="btn btn-dark w-100">Guardar Especificaciones</button>
-                        </form>
                 </div>
-            </div>
-        <!--scripts particulas-->
-        <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                particlesJS('particles-js', {
-                    "particles": {
-                        "number": {
-                            "value": 100,
-                            "density": {
-                                "enable": true,
-                                "value_area": 800
-                            }
-                        },
-                        "color": {
-                            "value": "#000000"
-                        },
-                        "shape": {
-                            "type": "circle",
-                            "stroke": {
-                                "width": 0,
-                                "color": "#000000"
-                            },
-                            "polygon": {
-                                "nb_sides": 5
-                            }
-                        },
-                        "opacity": {
-                            "value": 0.8,
-                            "random": true,
-                            "anim": {
-                                "enable": true,
-                                "speed": 1,
-                                "opacity_min": 0.4,
-                                "sync": false
-                            }
-                        },
-                        "size": {
-                            "value": 5,
-                            "random": true,
-                            "anim": {
-                                "enable": true,
-                                "speed": 1,
-                                "size_min": 1,
-                                "sync": false
-                            }
-                        },
-                        "line_linked": {
-                            "enable": true,
-                            "distance": 150,
-                            "color": "#000000",
-                            "opacity": 0.6,
-                            "width": 1.5
-                        },
-                        "move": {
-                            "enable": true,
-                            "speed": 2,
-                            "direction": "none",
-                            "random": true,
-                            "straight": false,
-                            "out_mode": "out",
-                            "bounce": false,
-                            "attract": {
-                                "enable": true,
-                                "rotateX": 600,
-                                "rotateY": 1200
-                            }
-                        }
-                    },
-                    "interactivity": {
-                        "detect_on": "canvas",
-                        "events": {
-                            "onhover": {
-                                "enable": true,
-                                "mode": "repulse"
-                            },
-                            "onclick": {
-                                "enable": true,
-                                "mode": "push"
-                            },
-                            "resize": true
-                        },
-                        "modes": {
-                            "grab": {
-                                "distance": 400,
-                                "line_linked": {
-                                    "opacity": 1
-                                }
-                            },
-                            "bubble": {
-                                "distance": 400,
-                                "size": 40,
-                                "duration": 2,
-                                "opacity": 8,
-                                "speed": 3
-                            },
-                            "repulse": {
-                                "distance": 100,
-                                "duration": 0.4
-                            },
-                            "push": {
-                                "particles_nb": 4
-                            },
-                            "remove": {
-                                "particles_nb": 2
-                            }
-                        }
-                    },
-                    "retina_detect": true
-                });
-            });
-        </script>
+            </nav>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script> 
-     </body>
+            <!--formulario de especificaciones admin.-->
+            <div class="container mt-5">
+                <h2 class="mb-4 text-center">
+                    Ingreso de Especificaciones
+                </h2>
+                {% if messages %}
+                    <div class="container mt-3">
+                        {% for message in messages %}
+                            <div class="alert alert-success" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form action="{% url 'administrador' %}" method="post" class="p-4 border rounded shadow-sm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form_admin.nombre_metodologia.id_for_label }}" class="form-label">
+                            Nombre de la Metodología:
+                        </label>
+                        {{form_admin.nombre_metodologia}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form_admin.codigo_tecnica.id_for_label }}" class="form-label">
+                            Código de Técnica:
+                        </label>
+                        {{form_admin.codigo_tecnica}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form_admin.codigo_validacion.id_for_label }}" class="form-label">
+                            Código de Validación:
+                        </label>
+                        {{form_admin.codigo_validacion}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form_admin.tipo_analisis.id_for_label }}" class="form-label">
+                            Tipo de Análisis:
+                        </label>
+                        {{form_admin.tipo_analisis}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form_admin.principio_activo.id_for_label }}" class="form-label">
+                            Principio Activo:
+                        </label>
+                        {{form_admin.principio_activo}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form_admin.metodo_cuantificacion.id_for_label}}" class="form-label">
+                            Método de Cuantificación:
+                        </label>
+                        {{form_admin.metodo_cuantificacion}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.fecha_validacion.id_for_label}}" class="form-label">
+                            Fecha de Validación:
+                        </label>
+                        {{form_admin.fecha_validacion}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.tiempo_de_retención.id_for_label}}" class="form-label">
+                            Tiempo de retención:
+                        </label>
+                        {{form_admin.tiempo_de_retencion}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.factor_de_capacidad.id_for_label}}" class="form-label">
+                            Factor de capacidad:
+                        </label>
+                        {{form_admin.factor_de_capacidad}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.platos_teoricos.id_for_label}}" class="form-label">
+                            Platos teoricos:
+                        </label>
+                        {{form_admin.platos_teoricos}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.asimetria.id_for_label}}" class="form-label">
+                            asimetria:
+                        </label>
+                        {{form_admin.asimetria}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.resolucion.id_for_label}}" class="form-label">
+                            Resolución:
+                        </label>
+                        {{form_admin.resolucion}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.precision_del_sistema.id_for_label}}" class="form-label">
+                            Precisión del sistema (RSD):
+                        </label>
+                        {{form_admin.precision_del_sistema}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.señal_ruido.id_for_label}}" class="form-label">
+                            Señal ruido:
+                        </label>
+                        {{form_admin.señal_ruido}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{form_admin.relacion_pico_valle.id_for_label}}" class="form-label">
+                            Relacion pico valle:
+                        </label>
+                        {{form_admin.relacion_pico_valle}}
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100">
+                        Guardar Especificaciones
+                    </button>
+                </form>
+            </div>
+        </div>
+        <!--scripts libreria de particulas particulas-->
+        <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+        <!--scripts libreria local js-->
+        <script src="{% static 'local.js' %}"></script>
+
+        <!-- scripts Bootstrap JS-->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
 </html>

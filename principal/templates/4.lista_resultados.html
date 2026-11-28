@@ -8,38 +8,44 @@
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
         <title>Resultados de {{ especificacion.nombre_metodologia }}</title>
     </head>
-    <body>   
-            <div class="content">
-                <nav class="navbar navbar-expand-sm navbar-light">
-                        <div class="container-fluid">        
-                            <a class="navbar-brand" href="{% url 'indice' %}">
-                                <img src="{% static 'imagenes/chemistry-lab-instrument.svg' %}" alt="lab" width="32" height="30">quiroLAB
-                            </a>       
-                            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                                <span class="navbar-toggler-icon"></span>
-                            </button>
-                            <div class="collapse navbar-collapse" id="navbarNav">
-                                <ul class="navbar-nav ms-auto">
-                                    <li class="nav-item">
-                                        <a class="nav-link active" aria-current="page" href="{% url 'indice' %}">INICIO</a>
-                                    </li>          
-                                </ul>
-                            </div>
-                        </div>
-                </nav>
 
-                <!--tabla de visualización de datos-->
-                <div class="container-fluid mt-4">
-                    <h2 class="mb-4 text-center">Resultados de {{ especificacion.nombre_metodologia }} - {{especificacion.tipo_analisis}} - {{ especificacion.codigo_tecnica}} </h2>
+    <body>  
+        <!--menu--> 
+        <div class="content">
+            <nav class="navbar navbar-expand-sm navbar-light">
+                <div class="container-fluid">        
+                    <a class="navbar-brand" href="{% url 'indice' %}">
+                        <img src="{% static 'imagenes/chemistry-lab-instrument.svg' %}" alt="lab" width="32" height="30">QuiroLab
+                    </a>       
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon">
+                        </span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="{% url 'indice' %}">
+                                    INICIO
+                                </a>
+                            </li>          
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!--tabla de visualización de datos-->
+            <div class="container-fluid mt-4">
+                <h2 class="mb-4 text-center">
+                    Resultados de {{ especificacion.nombre_metodologia }} - {{especificacion.tipo_analisis}} - {{ especificacion.codigo_tecnica}} 
+                </h2>
                     
-                    {% if resultados %}
+                {% if resultados %}
                     <div class="table-responsive">
                         <table>
                             <thead>
                                 <th class="celda-centrada" colspan="19">ESTADO VALIDADO</th>
                             </thead>
                             <tbody>
-
                                 <tr>
                                     <th colspan="2">NOMBRE DE LA METODOLOGIA</th>
                                     <th class="celda-centrada" colspan="16">{{especificacion.nombre_metodologia}}</th>
@@ -72,8 +78,7 @@
                                     <th rowspan="4" class="celda-centrada">OBSERVACIONES</th>
                                     <th rowspan="4" class="celda-centrada">¿CUMPLE LAS ESPECIFICACIONES?</th>
                                     <th rowspan="4" class="celda-centrada">DILIGENCIADO POR</th>
-                                    <th rowspan="4" class="celda-centrada">REVISADO POR</th>
-                                    
+                                    <th rowspan="4" class="celda-centrada">REVISADO POR</th>                                        
                                 </tr>
                                 <tr>
                                     <td class="celda-centrada">TIEMPO DE RETENCIÓN</td>
@@ -117,142 +122,39 @@
                                     <td class="celda-centrada">
                                         {% if resultado.cumple_especificaciones %}
                                             Sí
-                                        {% else %}
+                                         {% else %}
                                             No
                                         {% endif %}
                                     </td>
                                     <td class="celda-centrada">{{ resultado.diligenciado_por }}</td>
-                                    <td class="celda-centrada">{{ resultado.revisado_por }}</td>
-                                    
+                                    <td class="celda-centrada">{{ resultado.revisado_por }}</td>  
                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
-                    {% else %}
-                    <p>No hay resultados guardados para este producto.</p>
-                    {% endif %}
-
-                    <div class="mt-4">
-                        <a href="{% url 'indice' %}" class="btn btn-dark">Volver a Estados Validados</a>
-
-                        <a href="{% url 'descargar_excel' id=especificacion.id %}" class="btn btn-dark">Descargar Excel</a>
-
-                        <a href="{% url 'descargar_word' id=especificacion.id %}" class="btn btn-dark">Descargar Informe</a>
+                        {% else %}
+                        <p>
+                            No hay resultados guardados para este producto.
+                        </p>
                     </div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <a href="{% url 'indice' %}" class="btn btn-dark">
+                        Volver a Estados Validados
+                    </a>
+
+                    <a href="{% url 'descargar_excel' id=especificacion.id %}" class="btn btn-dark">
+                        Descargar Datos Primarios
+                    </a>
+
+                    <a href="{% url 'descargar_word' id=especificacion.id %}" class="btn btn-dark">
+                        Descargar Informe
+                    </a>
                 </div>
             </div>
-        <!--scripts particulas-->
-        <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                particlesJS('particles-js', {
-                    "particles": {
-                        "number": {
-                            "value": 100,
-                            "density": {
-                                "enable": true,
-                                "value_area": 800
-                            }
-                        },
-                        "color": {
-                            "value": "#000000"
-                        },
-                        "shape": {
-                            "type": "circle",
-                            "stroke": {
-                                "width": 0,
-                                "color": "#000000"
-                            },
-                            "polygon": {
-                                "nb_sides": 5
-                            }
-                        },
-                        "opacity": {
-                            "value": 0.8,
-                            "random": true,
-                            "anim": {
-                                "enable": true,
-                                "speed": 1,
-                                "opacity_min": 0.4,
-                                "sync": false
-                            }
-                        },
-                        "size": {
-                            "value": 5,
-                            "random": true,
-                            "anim": {
-                                "enable": true,
-                                "speed": 1,
-                                "size_min": 1,
-                                "sync": false
-                            }
-                        },
-                        "line_linked": {
-                            "enable": true,
-                            "distance": 150,
-                            "color": "#000000",
-                            "opacity": 0.6,
-                            "width": 1.5
-                        },
-                        "move": {
-                            "enable": true,
-                            "speed": 2,
-                            "direction": "none",
-                            "random": true,
-                            "straight": false,
-                            "out_mode": "out",
-                            "bounce": false,
-                            "attract": {
-                                "enable": true,
-                                "rotateX": 600,
-                                "rotateY": 1200
-                            }
-                        }
-                    },
-                    "interactivity": {
-                        "detect_on": "canvas",
-                        "events": {
-                            "onhover": {
-                                "enable": true,
-                                "mode": "repulse"
-                            },
-                            "onclick": {
-                                "enable": true,
-                                "mode": "push"
-                            },
-                            "resize": true
-                        },
-                        "modes": {
-                            "grab": {
-                                "distance": 400,
-                                "line_linked": {
-                                    "opacity": 1
-                                }
-                            },
-                            "bubble": {
-                                "distance": 400,
-                                "size": 40,
-                                "duration": 2,
-                                "opacity": 8,
-                                "speed": 3
-                            },
-                            "repulse": {
-                                "distance": 100,
-                                "duration": 0.4
-                            },
-                            "push": {
-                                "particles_nb": 4
-                            },
-                            "remove": {
-                                "particles_nb": 2
-                            }
-                        }
-                    },
-                    "retina_detect": true
-                });
-            });
-        </script>
-
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        </div>          
+        <!-- scripts Bootstrap JS-->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

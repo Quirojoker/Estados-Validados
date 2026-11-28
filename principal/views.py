@@ -21,6 +21,8 @@ from docx import Document #45
 from matplotlib import pyplot as plt #46
 from docx.shared import RGBColor #47
 from docx.enum.text import WD_ALIGN_PARAGRAPH #48
+import numpy as np #49 
+from scipy import stats #50
 
 
 #def tabla_resultados(request):#3
@@ -522,7 +524,7 @@ def descargar_word(request, id):
     
         #Crear la gráfica de tiempo de retención.
         fig_tr, ax_tr = plt.subplots(figsize=(8, 5))
-        ax_tr.plot(df['fecha_analisis'], df['tiempo_retencion'], marker='o', linestyle='-', label='Tiempo de Retención')
+        ax_tr.plot(df['fecha_analisis'], df['tiempo_retencion'], marker='o', linestyle= '--', label='Tiempo de Retención')
         
         #Agregar las líneas de especificación
         #Dividir el string de rango y convertir a flotante
@@ -594,11 +596,19 @@ def descargar_word(request, id):
             documento.add_paragraph(''*2)
 
             #insertar la grafica.
-            documento.add_heading(f'Grafica 1. Tiempo de Retención {especificacion.nombre_metodologia}')
+            documento.add_heading(f'Grafica. Tiempo de Retención {especificacion.nombre_metodologia}')
             titulo = documento.paragraphs[-1]
             titulo.alignment = 1
             titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
             documento.add_picture(buffer_tr, width=documento.sections[0].page_width * 0.7)
+            fechas_tr = [r.fecha_analisis for r in resultados]
+            valores_tr = [r.tiempo_retencion for r in resultados]
+            analisis_tr = analizar_parametro(
+                fechas_tr, valores_tr,
+                especificacion.tiempo_de_retencion,
+                'Tiempo de Retención'
+            )
+            insertar_bloque_modelo(documento, analisis_tr, 'Tiempo de Retención')
 
 
     #PREPARAR DATOS Y CREAR GRAFICA (Factor de Capacidad).
@@ -613,8 +623,8 @@ def descargar_word(request, id):
         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
         #Crear la gráfica de factor de capacidad.
-        fig_fc, ax_fc = plt.subplots(figsize=(8, 7))
-        ax_fc.plot(df['fecha_analisis'], df['factor_capacidad'], marker='o', linestyle='-', label='Factor de Capacidad')
+        fig_fc, ax_fc = plt.subplots(figsize=(8, 5))
+        ax_fc.plot(df['fecha_analisis'], df['factor_capacidad'], marker='o', linestyle='--', label='Factor de Capacidad')
 
         if '>=' in especificacion.factor_de_capacidad:
              minimo_especificacion_fc = float(especificacion.factor_de_capacidad.replace('>=', '').strip())
@@ -674,11 +684,19 @@ def descargar_word(request, id):
                     documento.add_paragraph(''*2)
 
                     #insertar la grafica.
-                    documento.add_heading(f'Grafica 2. Factor de Capacidad {especificacion.nombre_metodologia}')
+                    documento.add_heading(f'Grafica. Factor de Capacidad {especificacion.nombre_metodologia}')
                     titulo = documento.paragraphs[-1]
                     titulo.alignment = 1
                     titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                     documento.add_picture(buffer_fc, width=documento.sections[0].page_width * 0.7)
+                    fechas_fc = [r.fecha_analisis for r in resultados]
+                    valores_fc = [r.factor_capacidad for r in resultados]
+                    analisis_fc = analizar_parametro(
+                    fechas_fc, valores_fc,
+                    especificacion.factor_de_capacidad,
+                    'Factor de Capacidad'
+                    )
+                    insertar_bloque_modelo(documento, analisis_fc, 'Factor de Capacidad')
 
     #PREPARAR DATOS Y CREAR GRAFICA (Platos teoricos).
     if 'platos_teoricos' in df.columns and especificacion.platos_teoricos and especificacion.platos_teoricos.upper() !='N/A':
@@ -692,8 +710,8 @@ def descargar_word(request, id):
         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
         #Crear la gráfica de platos teoricos.
-        fig_pt, ax_pt = plt.subplots(figsize=(8, 7))
-        ax_pt.plot(df['fecha_analisis'], df['platos_teoricos'], marker='o', linestyle='-', label='Platos Teoricos')
+        fig_pt, ax_pt = plt.subplots(figsize=(8, 5))
+        ax_pt.plot(df['fecha_analisis'], df['platos_teoricos'], marker='o', linestyle='--', label='Platos Teoricos')
 
         if '>=' in especificacion.platos_teoricos:
             minimo_especificacion_pt = int(especificacion.platos_teoricos.replace('>=', '').strip())
@@ -753,11 +771,19 @@ def descargar_word(request, id):
                  documento.add_paragraph(''*2)
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 3. Platos Teoricos {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Platos Teoricos {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_pt, width=documento.sections[0].page_width * 0.7)
+                 fechas_pt = [r.fecha_analisis for r in resultados]
+                 valores_pt = [r.platos_teoricos for r in resultados]
+                 analisis_pt = analizar_parametro(
+                 fechas_pt, valores_pt,
+                 especificacion.platos_teoricos,
+                 'Platos Teóricos'
+                 )
+                 insertar_bloque_modelo(documento, analisis_pt, 'Platos Teóricos')
 
 
     #PREPARAR DATOS Y CREAR GRAFICA (Asimetria)
@@ -774,7 +800,7 @@ def descargar_word(request, id):
         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
         #Crear la gráfica de asimetria.
-        fig_as, ax_as = plt.subplots(figsize=(8, 7))
+        fig_as, ax_as = plt.subplots(figsize=(8, 5))
         ax_as.plot(df['fecha_analisis'], df['asimetria'], marker='o', linestyle='-', label='Asimetria')
 
         #Agregar las líneas de especificación
@@ -820,7 +846,7 @@ def descargar_word(request, id):
                  celda_combinada_as = celda_especificacion_as.merge(celda_especificacion_merge_as)
 
                  # Asignar el texto a la celda combinada
-                 celda_combinada_as.text = f"Especificación: {especificacion.platos_teoricos}"
+                 celda_combinada_as.text = f"Especificación: {especificacion.asimetria}"
                  celda_combinada_as.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
                  celda_combinada_as.paragraphs[0].runs[0].font.bold = True
 
@@ -844,11 +870,19 @@ def descargar_word(request, id):
                  documento.add_paragraph(''*2)
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 4. Asimetria {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Asimetria {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_as, width=documento.sections[0].page_width * 0.7)
+                 fechas_as = [r.fecha_analisis for r in resultados]
+                 valores_as = [r.asimetria for r in resultados]
+                 analisis_as = analizar_parametro(
+                 fechas_as, valores_as,
+                 especificacion.asimetria,
+                 'Asimetría'
+                 )
+                 insertar_bloque_modelo(documento, analisis_as, 'Asimetría')
 
 
     #PREPARAR DATOS Y CREAR GRAFICA (Resolución).
@@ -865,8 +899,8 @@ def descargar_word(request, id):
         df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
         #Crear la gráfica de resolucion.
-        fig_rs, ax_rs = plt.subplots(figsize=(8, 7))
-        ax_rs.plot(df['fecha_analisis'], df['resolucion'], marker='o', linestyle='-', label='Resolución')
+        fig_rs, ax_rs = plt.subplots(figsize=(8, 5))
+        ax_rs.plot(df['fecha_analisis'], df['resolucion'], marker='o', linestyle='--', label='Resolución')
 
         if '>=' in especificacion.resolucion:
             minimo_especificacion_rs = float(especificacion.resolucion.replace('>=', '').strip())
@@ -926,11 +960,19 @@ def descargar_word(request, id):
                  documento.add_paragraph(''*2)
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 5. Resolución {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Resolución {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_rs, width=documento.sections[0].page_width * 0.7)
+                 fechas_rs = [r.fecha_analisis for r in resultados]
+                 valores_rs = [r.resolucion for r in resultados]
+                 analisis_rs = analizar_parametro(
+                 fechas_rs, valores_rs,
+                 especificacion.resolucion,
+                 'Resolución'
+                 )
+                 insertar_bloque_modelo(documento, analisis_rs, 'Resolución')
 
 
     #PREPARAR DATOS Y CREAR GRAFICA (Precisión del sistema (RSD) STD 1)
@@ -947,8 +989,8 @@ def descargar_word(request, id):
          df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
          #Crear la gráfica de precisisón del sistema.
-         fig_p, ax_p = plt.subplots(figsize=(8, 7))
-         ax_p.plot(df['fecha_analisis'], df['precision'], marker='o', linestyle='-', label='Precisión del sistema (RSD) STD 1')
+         fig_p, ax_p = plt.subplots(figsize=(8, 5))
+         ax_p.plot(df['fecha_analisis'], df['precision'], marker='o', linestyle='--', label='Precisión del sistema (RSD) STD 1')
 
          if '<=' in especificacion.precision_del_sistema:
             maximo_especificacion_p = float(especificacion.precision_del_sistema.replace('<=', '').strip())
@@ -1008,11 +1050,19 @@ def descargar_word(request, id):
                  documento.add_paragraph(''*2)
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 6. Precisión del Sistema (RSD) STD 1 {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Precisión del Sistema (RSD) STD 1 {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_p, width=documento.sections[0].page_width * 0.7)
+                 fechas_pr = [r.fecha_analisis for r in resultados]
+                 valores_pr = [r.precision for r in resultados]
+                 analisis_pr = analizar_parametro(
+                 fechas_pr, valores_pr,
+                 especificacion.precision_del_sistema,
+                 'Precisión del sistema'
+                 )
+                 insertar_bloque_modelo(documento, analisis_pr, 'Precisión del sistema')
 
     #PREPARAR DATOS Y CREAR GRAFICA (SEÑAL RUIDO)
     if 'señal_ruido' in df.columns and especificacion.señal_ruido and especificacion.señal_ruido.upper() !='N/A':
@@ -1028,8 +1078,8 @@ def descargar_word(request, id):
          df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
          #Crear la gráfica de señal ruido.
-         fig_sr, ax_sr = plt.subplots(figsize=(8, 7))
-         ax_sr.plot(df['fecha_analisis'], df['señal_ruido'], marker='o', linestyle='-', label='Señal Ruido')
+         fig_sr, ax_sr = plt.subplots(figsize=(8, 5))
+         ax_sr.plot(df['fecha_analisis'], df['señal_ruido'], marker='o', linestyle='--', label='Señal Ruido')
 
          if '>=' in especificacion.señal_ruido:
             minimo_especificacion_sr = float(especificacion.señal_ruido.replace('>=', '').strip())
@@ -1089,11 +1139,19 @@ def descargar_word(request, id):
                  documento.add_paragraph(''*2)
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 7. Señal Ruido {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Señal Ruido {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_sr, width=documento.sections[0].page_width * 0.7)
+                 fechas_sr = [r.fecha_analisis for r in resultados]
+                 valores_sr = [r.señal_ruido for r in resultados]
+                 analisis_sr = analizar_parametro(
+                 fechas_sr, valores_sr,
+                 especificacion.señal_ruido,
+                 'Señal Ruido'
+                 )
+                 insertar_bloque_modelo(documento, analisis_sr, 'Señal Ruido')
 
     
 
@@ -1109,8 +1167,8 @@ def descargar_word(request, id):
          df['fecha_analisis'] = pd.to_datetime(df['fecha_analisis'])
 
          #Crear la gráfica de señal ruido.
-         fig_pv, ax_pv = plt.subplots(figsize=(8, 7))
-         ax_pv.plot(df['fecha_analisis'], df['relacion_pico_valle'], marker='o', linestyle='-', label='Relación Pico Valle')
+         fig_pv, ax_pv = plt.subplots(figsize=(8, 5))
+         ax_pv.plot(df['fecha_analisis'], df['relacion_pico_valle'], marker='o', linestyle='--', label='Relación Pico Valle')
 
          if '>=' in especificacion.relacion_pico_valle:
               minimo_especificacion_pv = float(especificacion.relacion_pico_valle.replace('>=', '').strip())
@@ -1170,11 +1228,19 @@ def descargar_word(request, id):
                  documento.add_paragraph('')
 
                  #insertar la grafica.
-                 documento.add_heading(f'Grafica 8. Relacion Pico Valle {especificacion.nombre_metodologia}')
+                 documento.add_heading(f'Grafica. Relacion Pico Valle {especificacion.nombre_metodologia}')
                  titulo = documento.paragraphs[-1]
                  titulo.alignment = 1
                  titulo.runs[0].font.color.rgb = RGBColor(0, 0, 0)
                  documento.add_picture(buffer_pv, width=documento.sections[0].page_width * 0.7)
+                 fechas_pv = [r.fecha_analisis for r in resultados]
+                 valores_pv = [r.relacion_pico_valle for r in resultados]
+                 analisis_pv = analizar_parametro(
+                 fechas_pv, valores_pv,
+                 especificacion.relacion_pico_valle,
+                 'Relación Pico valle'
+                 )
+                 insertar_bloque_modelo(documento, analisis_pv, 'Relación Pico Valle')
 
     #Guardar el documento en un buffer para la descarga
     doc_buffer = io.BytesIO()
@@ -1199,4 +1265,288 @@ def descargar_word(request, id):
 
 #47. importamos el estilo de word para color de texto.
 
-#48. importamos el estilo de centrar texto
+#48. importamos el estilo de centrar texto 
+
+#49. importamos libreria de numpy analisis de datos
+
+#50. importamos scipy para modelo de ajuste de datos
+
+# ============================================================
+# FUNCIONES AUXILIARES PARA EL MODELO DE AJUSTE DE DATOS
+# ============================================================
+
+
+# funcion para convertir fechas a dias
+def convertir_fechas_a_dias(fechas):
+    """ Convierte una lista de fechas a dias transcurridos desde la primera."""
+    fechas_ordenadas = sorted(fechas)
+    fecha_inicio = fechas_ordenadas[0]
+    return [(f - fecha_inicio).days for f in fechas]
+
+# función para comvertir valores en rangos (especificaciones)
+def transformar_limite(texto):
+    """
+    Convierte el texto de especificacion en (tipo, min, max).
+    Ejemplos:
+      '2.0 - 4.5'   -> ('rango', 2.0, 4.5)
+      '>= 2000'     -> ('min', 2000.0, None)
+      '<= 2.0'      -> ('max', None, 2.0)
+    Devuelve (None, None, None) si no se puede trasnformar.
+    """
+    if not texto:
+        return (None, None, None)
+    t = str(texto).strip().upper()
+    if t == 'N/A':
+        return (None, None, None)
+    try:
+        if '>=' in t:
+            return ('min', float(t.replace('>=', '').strip()), None)
+        if '<=' in t:
+            return ('max', None, float(t.replace('<=', '').strip()))
+        if '-' in t:
+            partes = t.split('-')
+            return ('rango', float(partes[0].strip()), float(partes[1].strip()))
+    except (ValueError, IndexError):
+        pass
+    return (None, None, None)
+
+
+# fución del modelo de ajuste lineal
+def ajustar_lineal(x, y):
+    """Regresion lineal simple. Devuelve dict con coef, R2, RMSE (Raiz del error cuadratico medio), MAPE (Error porcentual absoluto medio) pendiente."""
+    x = np.array(x, dtype=float)
+    y = np.array(y, dtype=float)
+    pendiente, intercepto, r, _ , _ = stats.linregress(x, y)
+    y_pred = intercepto + pendiente * x
+    residuos = y - y_pred
+    ss_res = np.sum(residuos ** 2)
+    ss_tot = np.sum((y - np.mean(y)) ** 2)
+    r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
+    rmse = float(np.sqrt(np.mean(residuos ** 2)))
+    y_abs = np.where(y == 0, 1e-10, y)
+    mape = float(np.mean(np.abs(residuos / y_abs)) * 100)
+    return {
+        'tipo': 'lineal',
+        'pendiente': float(pendiente),
+        'intercepto': float(intercepto),
+        'r2': float(r2),
+        'rmse': rmse,
+        'mape': mape,
+        'y_pred': y_pred,
+        'residuos': residuos,
+    }
+
+# Encontrar el limite si el parmetro sale de especificación.
+def calcular_dias_hasta_limite(modelo, limite, direccion):
+    """
+    Estima en cuantos dias el modelo toca el limite.
+    limite: valor numerico del limite (min o max segun direccion)
+    direccion: 'sube' o 'baja'
+    Devuelve dias (float) o None si no lo toca.
+    """
+    pendiente = modelo['pendiente']
+    intercepto = modelo['intercepto']
+    if pendiente == 0:
+        return None
+    # y = intercepto + pendiente * x  ->  x = (limite - intercepto) / pendiente
+    x_limite = (limite - intercepto) / pendiente
+    if x_limite < 0:
+        return None
+    # Solo tiene sentido si va en la direccion del limite
+    if direccion == 'sube' and pendiente <= 0:
+        return None
+    if direccion == 'baja' and pendiente >= 0:
+        return None
+    return float(x_limite)
+
+# Determinar veredicto en el analisis de los parametros
+def determinar_veredicto(modelo, lim_min, lim_max, valores_reales):
+    # Fuera de especificacion
+    for v in valores_reales:
+        if lim_min is not None and v < lim_min:
+            return ('FUERA DE ESPECIFICACION', None)
+        if lim_max is not None and v > lim_max:
+            return ('FUERA DE ESPECIFICACION', None)
+
+    r2 = modelo['r2']
+    pendiente = modelo['pendiente']
+
+    if r2 < 0.50:
+        return ('INESTABLE', None)
+
+    if pendiente != 0:
+        if pendiente > 0 and lim_max is not None:
+            dias = calcular_dias_hasta_limite(modelo, lim_max, 'sube')
+            if dias is not None and dias < 365:
+                return ('DERIVA', dias)
+            elif dias is not None:
+                return ('ESTABLE CON TENDENCIA LEVE', dias)
+        elif pendiente < 0 and lim_min is not None:
+            dias = calcular_dias_hasta_limite(modelo, lim_min, 'baja')
+            if dias is not None and dias < 365:
+                return ('DERIVA', dias)
+            elif dias is not None:
+                return ('ESTABLE CON TENDENCIA LEVE', dias)
+        else:
+            return ('DERIVA SIN LIMITE DEFINIDO', None)
+
+    return ('ESTABLE', None)
+
+# texto automaticos depenediendo de los resultados
+def generar_texto_interpretacion(parametro_legible, modelo, veredicto, dias, r2, rmse, mape):
+    """Genera el parrafo automatico de interpretacion."""
+    base = f"El parametro {parametro_legible} presenta un R² = {r2:.4f}, un RMSE de {rmse:.4f} y un MAPE de {mape:.2f} %. "
+    if veredicto == 'ESTABLE':
+        return base + "No se observa tendencia evidente (apreciable); el parametro se mantiene estable dentro de especificacion."
+    if veredicto == 'ESTABLE CON TENDENCIA LEVE':
+        return base + f"Se observa una tendencia leve pero el modelo no alcanzaria el limite de especificacion en el corto plazo ({dias:.0f} dias estimados)."
+    if veredicto == 'DERIVA':
+        return base + f"Se detecta deriva sostenida: al ritmo actual, el parametro alcanzaria el limite de especificacion en aproximadamente {dias:.0f} dias. Se recomienda seguimiento."
+    if veredicto == 'INESTABLE':
+        return base + "El modelo no logra explicar adecuadamente la variabilidad (R² < 0.50); el parametro es inestable y no permite prediccion confiable."
+    if veredicto == 'FUERA DE ESPECIFICACION':
+        return base + "Se identificaron valores fuera del limite de especificacion. Requiere accion correctiva inmediata."
+    return base
+
+
+# analisis de parametros con las funciones auxiliares
+def analizar_parametro(fechas, valores, texto_especificacion, parametro_legible):
+    """
+    Funcion principal. Recibe listas alineadas de fechas y valores.
+    Devuelve un dict con todo el analisis, o None si no se puede analizar.
+    """
+    # Filtrar N/A y None
+    datos = [(f, v) for f, v in zip(fechas, valores) if v not in (None, '', 'N/A')]
+    if len(datos) < 3:
+        return {'suficiente': False, 'motivo': 'Menos de 3 datos validos', 'parametro': parametro_legible}
+
+    fechas_ok = [d[0] for d in datos]
+    valores_ok = [float(d[1]) for d in datos]
+    x = convertir_fechas_a_dias(fechas_ok)
+    y = valores_ok
+
+    tipo_limite, lim_min, lim_max = transformar_limite(texto_especificacion)
+
+    modelo = ajustar_lineal(x, y)
+
+    veredicto, dias = determinar_veredicto(modelo, lim_min, lim_max, valores_ok)
+    texto = generar_texto_interpretacion(parametro_legible, modelo, veredicto, dias or 0, modelo['r2'], modelo['rmse'], modelo['mape'])
+
+    return {
+        'suficiente': True,
+        'parametro': parametro_legible,
+        'modelo': modelo,
+        'veredicto': veredicto,
+        'dias_hasta_limite': dias,
+        'texto': texto,
+        'x': x,
+        'y': y,
+        'tipo_limite': tipo_limite,
+        'lim_min': lim_min,
+        'lim_max': lim_max,
+    }
+
+
+# función graficas con nuevos modelos.
+def crear_grafica_con_modelo(analisis, titulo, ylabel):
+    """
+    Genera figura con: puntos reales, modelo ajustado,
+    limites de especificacion y proyeccion.
+    """
+    x = np.array(analisis['x'], dtype=float)
+    y = np.array(analisis['y'], dtype=float)
+    modelo = analisis['modelo']
+    lim_min = analisis['lim_min']
+    lim_max = analisis['lim_max']
+
+    fig, ax = plt.subplots(figsize=(8, 7))
+    ax.scatter(x, y, color='steelblue', s=55, zorder=3, label='Datos reales')
+
+    # Extender el eje X 60 dias para ver la proyeccion
+    x_suave = np.linspace(x.min(), x.max() + 60, 200)
+
+    y_suave = modelo['intercepto'] + modelo['pendiente'] * x_suave
+    ax.plot(x_suave, y_suave, color='darkorange', linewidth=2,
+            label='Modelo lineal ajustado', zorder=2)
+    
+    if lim_min is not None:
+        ax.axhline(y=lim_min, color='red', linestyle='--', label='Limite inferior')
+    if lim_max is not None:
+        ax.axhline(y=lim_max, color='red', linestyle='--', label='Limite superior')
+
+    ax.set_title(titulo)
+    ax.set_xlabel('Dias desde el primer analisis')
+    ax.set_ylabel(ylabel)
+    ax.grid(True, alpha=0.3)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=8)
+    plt.tight_layout()
+    plt.subplots_adjust(bottom=0.28)
+
+    buffer = io.BytesIO()
+    plt.savefig(buffer, format='png', dpi=110)
+    buffer.seek(0)
+    plt.close()
+    return buffer
+
+
+# Lo metemos en el word.
+def insertar_bloque_modelo(documento, analisis, ylabel):
+    """Inserta tabla resumen, proyeccion, texto y grafica del modelo."""
+    if not analisis.get('suficiente'):
+        documento.add_paragraph(
+            f"Modelo no aplicable: {analisis.get('motivo', 'datos insuficientes')}.")
+        return
+
+    modelo = analisis['modelo']
+    veredicto = analisis['veredicto']
+
+    documento.add_heading(f'Modelo de ajuste — {analisis["parametro"]}', level=2)
+    documento.paragraphs[-1].alignment = 1
+    documento.paragraphs[-1].runs[0].font.color.rgb = RGBColor(0, 0, 0)
+
+    # Tabla resumen 2x6
+    tabla_m = documento.add_table(rows=2, cols=6)
+    tabla_m.style = 'Table Grid'
+    encabezados = ['Modelo', 'Ecuacion', 'R²', 'RMSE', 'MAPE', 'Veredicto']
+    if modelo['pendiente'] >= 0:
+        ecuacion = f"y = {modelo['intercepto']:.3f} + {modelo['pendiente']:.5f}·x"
+    else:
+        ecuacion = f"y = {modelo['intercepto']:.3f} - {abs(modelo['pendiente']):.5f}·x"
+    valores_fila = [
+        modelo['tipo'].capitalize(),
+        ecuacion,
+        f"{modelo['r2']:.3f}",
+        f"{modelo['rmse']:.4f}",
+        f"{modelo['mape']:.2f}",
+        f"{veredicto}",
+    ]
+    for j, h in enumerate(encabezados):
+        c = tabla_m.rows[0].cells[j]
+        c.text = h
+        c.paragraphs[0].runs[0].font.bold = True
+        c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for j, v in enumerate(valores_fila):
+        c = tabla_m.rows[1].cells[j]
+        c.text = str(v)
+        c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    documento.add_paragraph('') 
+
+    if analisis['dias_hasta_limite'] is not None:
+        p = documento.add_paragraph()
+        run = p.add_run(
+            f"Proyeccion: el parametro alcanzaria el limite de especificacion "
+            f"en aproximadamente {analisis['dias_hasta_limite']:.0f} dias.")
+        run.italic = True
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+    documento.add_paragraph(analisis['texto'])
+    documento.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+    documento.add_heading(
+        f'Grafica. {analisis["parametro"]} con modelo ajustado', level=1)
+    documento.paragraphs[-1].alignment = 1
+    documento.paragraphs[-1].runs[0].font.color.rgb = RGBColor(0, 0, 0)
+    buffer_graf = crear_grafica_con_modelo(analisis, analisis['parametro'], ylabel)
+    documento.add_picture(buffer_graf, width=documento.sections[0].page_width * 0.75)
+    documento.add_paragraph('')

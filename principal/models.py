@@ -31,6 +31,7 @@ class Especificaciones(models.Model):
         return f"{self.nombre_metodologia} - {self.codigo_validacion} - {self.tipo_analisis}"
     
 class ResultadosUsuarios(models.Model):
+    
     #llave foranea que enlaza los resultados con una especificación
     especificacion=models.ForeignKey(Especificaciones, on_delete=models.CASCADE)
 
@@ -44,8 +45,8 @@ class ResultadosUsuarios(models.Model):
     asimetria=models.FloatField()
     resolucion=models.FloatField()
     precision=models.FloatField()
-    señal_ruido=models.CharField()
-    relacion_pico_valle=models.CharField()
+    señal_ruido=models.CharField(max_length=50)
+    relacion_pico_valle=models.CharField(max_length=50)
     numero_secuencia=models.CharField(max_length=50)
     observaciones=models.TextField()
     cumple_especificaciones=models.BooleanField()
@@ -53,5 +54,4 @@ class ResultadosUsuarios(models.Model):
     revisado_por=models.CharField(max_length=255)
 
     def __str__(self):
-        return f"{self.fecha_analisis} - {self.lote} - {self.numero_registro}"
-    
+        return f"{self.fecha_analisis} - {self.lote} - {self.numero_registro}-{self.especificacion.nombre_metodologia}-{self.especificacion.get_tipo_analisis_display()}"
